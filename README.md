@@ -23,7 +23,3 @@ There are 7 chapters, about 10–15 minutes in total. The whole game is one `ind
 - Better snacks, in small amounts: defrosted frozen peas, sweetcorn, porridge oats, lettuce or seeds.
 
 Sources: [Canal & River Trust](https://canalrivertrust.org.uk/about-us/our-campaigns/keeping-our-ducks-healthy/why-is-bread-bad), [RSPB](https://www.rspb.org.uk/), [Indiana DNR](https://www.in.gov/dnr/fish-and-wildlife/wildlife-resources/wildlife-diseases-in-indiana/angel-wing-syndrome), [U.S. Fish & Wildlife Service](https://fws.gov/media/mallard-floating-water-billy-frank-jr-nisqually-national-wildlife-refuge)
-
-## Credits
-
-Made by Adaeze, built with Claude.
