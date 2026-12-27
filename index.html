@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Don't Feed the Ducks Bread</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm storybook, a little sad at the start
+IDEA: a watercolour picture book you can swim through
+PICTURE: the pond itself, painted in code, fills the whole frame
+COLOUR and TYPE: muddy sick greens, one bright yellow duckling; Patrick Hand + Nunito
+LAYOUT: 16:9 stage scaled to fit, UI sits on paper cards
+*/
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2b2621;overflow:hidden;font-family:'Patrick Hand',cursive}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;overflow:hidden;border-radius:6px}
+#c{position:absolute;inset:0;width:1280px;height:720px;cursor:pointer}
+.card{background:rgba(251,247,238,.96);border:3px solid #5a4637;border-radius:20px;box-shadow:4px 6px 0 rgba(60,45,35,.22);color:#372a22}
+button{font:inherit;cursor:pointer;color:#372a22}
+#bub{position:absolute;left:0;top:0;max-width:430px;min-width:150px;padding:20px 24px 16px;font-size:27px;line-height:1.22;display:none;transform:translate(-50%,-100%);border-radius:24px;cursor:pointer}
+#bub .tail{position:absolute;bottom:-17px;width:26px;height:18px;margin-left:-13px}
+#bub .tail::before{content:"";position:absolute;inset:0;background:#5a4637;clip-path:polygon(0 0,100% 0,50% 100%)}
+#bub .tail::after{content:"";position:absolute;left:4px;right:4px;top:-1px;height:13px;background:#fbf7ee;clip-path:polygon(0 0,100% 0,50% 100%)}
+#bub .dots{display:none}
+#bub.think{border-radius:40px;border-style:solid;font-style:italic;color:#5b4a3d}
+#bub.think .tail{display:none}
+#bub.think .dots{display:block;position:absolute;bottom:-34px}
+#bub.think .dots i{position:absolute;display:block;border:3px solid #5a4637;background:#fbf7ee;border-radius:50%}
+#bnm{position:absolute;top:-17px;left:18px;font-family:Nunito,sans-serif;font-weight:800;font-size:17px;padding:1px 12px;border:2px solid #5a4637;border-radius:11px;background:#f7c843;font-style:normal;color:#372a22}
+#bmore{text-align:right;font-size:18px;color:#8a7461;height:16px;margin-top:2px}
+#chp{position:absolute;left:120px;right:120px;bottom:24px;padding:12px 18px;display:none;align-items:center;gap:16px}
+#chp .q{font-size:21px;color:#7a6556;white-space:nowrap}
+#choices{display:flex;flex-wrap:wrap;gap:12px;flex:1}
+.ch{font-size:24px;padding:4px 16px;border:2px solid #6e5846;border-radius:14px;background:#f0e9da;text-align:left;display:flex;gap:8px;align-items:baseline}
+.ch:hover,.ch:focus-visible{background:#ffe9aa;outline:none}
+.ch b{font-family:Nunito,sans-serif;font-size:15px;opacity:.55}
+#obj{position:absolute;top:22px;left:24px;padding:6px 18px;font-size:25px;display:none;border-width:2px}
+#gogBtn{position:absolute;top:22px;right:140px;padding:4px 18px;font-size:24px;display:none;border-width:2px}
+#gogBtn[aria-pressed=true]{background:#d8efe9}
+#menuBtn{position:absolute;top:22px;right:24px;padding:4px 18px;font-size:24px;display:none;border-width:2px}
+#menu{position:absolute;inset:0;background:rgba(40,32,26,.45);display:none;align-items:center;justify-content:center}
+#menu .card{width:440px;padding:26px 34px 28px;font-size:24px}
+#menu h2{margin:0 0 14px;font-size:38px;font-weight:400}
+.row{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.tog{min-width:90px;padding:3px 14px;border:2px solid #6e5846;border-radius:12px;background:#ffe9aa}
+.tog[aria-pressed=false]{background:#e8e0d0;color:#7c6a5b}
+#menu p{font-size:20px;line-height:1.35;color:#5b4a3d;margin:16px 0}
+.big{font-size:28px;padding:6px 26px;border:3px solid #5a4637;border-radius:16px;background:#f7c843}
+.big:hover,.big:focus-visible{background:#ffd95e;outline:none}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3b2f28}
+#title h1{font-weight:400;font-size:96px;line-height:1;margin:0;color:#3b2f28}
+#title .sub{font-size:32px;margin:14px 0 30px;color:#5b4a3d}
+#title .load{font-size:24px;color:#6b5a4c;margin-top:18px;min-height:30px}
+#hint{position:absolute;right:24px;bottom:24px;padding:6px 16px;font-size:21px;background:rgba(40,32,28,.62);color:#faf5eb;border-radius:12px;display:none}
+#fade{position:absolute;inset:0;background:#f6f1e6;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#credits{position:absolute;inset:0;display:none;justify-content:center;align-items:flex-start;overflow:hidden;background:#f3ecdc;z-index:30}
+#roll{width:760px;text-align:center;color:#3b2f2a;padding-bottom:40px;will-change:transform}
+#roll h1{font-size:64px;margin:0 0 4px} #roll h2{font-size:30px;margin:44px 0 10px;color:#6a5444} #roll p{font-size:24px;line-height:1.45;margin:6px 0}
+#roll ul{text-align:left;font-size:22px;line-height:1.45;padding-left:28px} #roll li{margin:0 0 14px} #roll .sub{font-size:28px;color:#6a5444}
+#roll button{margin-top:28px}
+
+#end h2{font-weight:400;font-size:72px;margin:0;color:#3b2f28}
+#end p{font-size:30px;color:#5b4a3d;margin:10px 0 28px}
+#sel{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(246,241,230,.9)}
+#sel h2{font-weight:400;font-size:54px;margin:0;color:#3b2f28}
+#sel p{font-size:26px;margin:4px 0 22px;color:#6b5a4c}
+#kids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;width:1160px}
+.kid{display:flex;flex-direction:column;align-items:center;padding:10px 6px 12px;border:3px solid #6e5846;border-radius:20px;background:#fbf7ee;font-family:Nunito,sans-serif;font-weight:800;font-size:22px}
+.kid img{width:152px;height:auto;display:block;margin-bottom:6px}
+.kid:hover,.kid:focus-visible{background:#ffe9aa;outline:none;transform:translateY(-4px)}
+#cap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:52px;color:#3b2f28;background:#f6f1e6;transition:opacity 1s}
+#endBtns{display:flex;gap:16px}
+.small{font-size:22px;padding:4px 18px;border:2px solid #5a4637;border-radius:14px;background:#f0e9da;margin-top:14px}
+#inv{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:none;gap:12px;padding:10px 14px}
+.slot{width:96px;display:flex;flex-direction:column;align-items:center;font-size:19px;color:#8a7461;border:2px dashed #b9a893;border-radius:14px;padding:4px 4px 2px;background:rgba(251,247,238,.6)}
+.slot img{width:72px;height:48px;object-fit:contain;opacity:.25;filter:grayscale(1)}
+.slot.got{border:2px solid #5a4637;background:#fbf7ee;color:#372a22}
+.slot.got img{opacity:1;filter:none}
+#rot{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#faf5eb;font-size:26px;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="c" width="1280" height="720" aria-label="The pond"></canvas>
+  <div id="obj" class="card"></div>
+  <button id="menuBtn" class="card" aria-label="Open menu">Menu</button>
+  <button id="gogBtn" class="card" aria-pressed="false">Goggles on · G</button>
+  <div id="hint">A / D or arrows to swim · W / S to move up and down · E or click to talk</div>
+  <div id="bub" class="card" aria-live="polite"><div id="bnm"></div><div id="btxt"></div><div id="bmore"></div><div class="tail"></div><div class="dots"><i style="width:18px;height:18px;left:-9px;top:0"></i><i style="width:11px;height:11px;left:4px;top:20px"></i></div></div>
+  <div id="chp" class="card" role="dialog" aria-label="What do you say?"><div class="q">What do you say?</div><div id="choices"></div></div>
+  <div id="title">
+    <h1>Don't Feed the Ducks Bread</h1>
+    <div class="sub">Chapter 1 · Something is wrong</div>
+    <button id="play" class="big" disabled>Play</button>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;max-width:780px"><button id="ch2" class="small" disabled>Jump to Chapter 2</button><button id="ch3" class="small" disabled>Jump to Chapter 3</button><button id="ch4" class="small" disabled>Jump to Chapter 4</button><button id="ch5" class="small" disabled>Jump to Chapter 5</button><button id="ch6" class="small" disabled>Jump to Chapter 6</button><button id="ch7" class="small" disabled>Jump to Chapter 7</button></div>
+    <div class="load" id="load">Painting the pond…</div>
+  </div>
+  <div id="fade"></div>
+  <div id="end">
+    <h2 id="endH">End of Chapter 1</h2>
+    <p id="endP">Next: later that afternoon, it's feeding time.</p>
+    <div id="endBtns"><button id="cont" class="big">Continue</button><button id="again" class="big">Play again</button></div>
+  </div>
+  <div id="credits"><div id="roll">
+    <h1>Don't Feed the Ducks Bread</h1><p class="sub">The End</p>
+    <h2>Made by</h2><p>Adaeze</p>
+    <h2>Starring</h2><p>Pip &middot; Bo &middot; Mum &middot; Uncle Reed &middot; Mallory &middot; Old Gus<br>The Frog &middot; The Fish &middot; The Goose &middot; The Turtle<br>Dot, Pebble and Sprout<br>and the kid you picked</p>
+    <h2>Real facts about ducks and bread</h2>
+    <ul>
+      <li>Bread doesn't have much nutritional value for ducks. It fills them up, so they stop looking for the food they would naturally eat, which can lead to malnutrition.</li>
+      <li>A duck's natural food includes pondweed, seeds, insects, worms and small water snails.</li>
+      <li>"Angel wing" is when the last joint of a duck's wing twists outward, so the duck can't fly. It's linked to young birds eating too much high-carb, low-nutrient food, like bread, while their wings are growing.</li>
+      <li>Angel wing can sometimes be corrected in very young birds. In grown ducks it's permanent, just like Gus's wing.</li>
+      <li>Soggy bread that doesn't get eaten rots in the water. That can lead to more algae, more disease and more pests like rats.</li>
+      <li>If you want to feed ducks, try small amounts of defrosted frozen peas, sweetcorn, porridge oats, lettuce or seeds, and only now and then.</li>
+      <li>Bonus fact: mallards can sleep with one eye open, so they can keep watch for danger.</li>
+    </ul>
+    <h2>Sources</h2><p>Canal &amp; River Trust &middot; RSPB &middot; Indiana Department of Natural Resources &middot; U.S. Fish &amp; Wildlife Service</p>
+    <h2>Art and music</h2><p>Painted and composed in code, in watercolour</p>
+    <p class="sub" style="margin-top:50px">Thanks for playing.<br>Go feed the ducks some peas!</p>
+    <button id="credBack" class="big">Back to the title</button>
+  </div></div>
+  <div id="sel" role="dialog" aria-label="Choose your kid"><h2>Who's coming to the pond today?</h2><p>Pick the kid who'll bring the bread</p><div id="kids"></div></div>
+  <div id="cap"></div>
+  <div id="inv" class="card"></div>
+  <div id="menu"><div class="card">
+    <h2>Paused</h2>
+    <div class="row">Music <button class="tog" id="tMusic" aria-pressed="true">On</button></div>
+    <div class="row">Sound effects <button class="tog" id="tSfx" aria-pressed="true">On</button></div>
+    <p>Swim: A / D or arrow keys · Up and down the pond: W / S · Talk and continue: E, Space or click · Pick a reply: 1, 2, 3 or click · Goggles (once you have them): G · Click the water to swim there.</p>
+    <button id="resume" class="big">Back to the pond</button>
+  </div></div>
+</div></div>
+
+<script>
+{
+// ---------- setup ----------
+const W = 1280, H = 720, WW = 5000, WW0 = 4300, PAPER = '#f6f1e6';
+const stage = document.getElementById('stage');
+const cv = document.getElementById('c');
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W * DPR; cv.height = H * DPR;
+const g = cv.getContext('2d');
+g.scale(DPR, DPR);
+let SC = 1;
+function fit() {
+  SC = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `scale(${SC})`;
+}
+addEventListener('resize', fit); fit();
+
+let seed = 7;
+const R = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
+function path(ctx, p) { ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath(); }
+function ell(cx, cy, rx, ry, n = 14, rot = 0) { const p = []; for (let i = 0; i < n; i++) { const t = 2 * Math.PI * i / n, x = rx * Math.cos(t), y = ry * Math.sin(t); p.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]); } return p; }
+function rect(x0, y0, x1, y1, n = 4) { const p = []; for (let i = 0; i < n; i++) p.push([x0 + (x1 - x0) * i / n, y0]); for (let i = 0; i < n; i++) p.push([x1, y0 + (y1 - y0) * i / n]); for (let i = 0; i < n; i++) p.push([x1 - (x1 - x0) * i / n, y1]); for (let i = 0; i < n; i++) p.push([x0, y1 - (y1 - y0) * i / n]); return p; }
+function deform(p, depth, v) { for (let d = 0; d < depth; d++) { const o = []; for (let i = 0; i < p.length; i++) { const a = p[i], c = p[(i + 1) % p.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); o.push(a, [(a[0] + c[0]) / 2 + gauss() * v * L * .5, (a[1] + c[1]) / 2 + gauss() * v * L * .5]); } p = o; } return p; }
+function chaikin(p, n = 2) { for (let k = 0; k < n; k++) { const o = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; o.push([.75 * a[0] + .25 * b[0], .75 * a[1] + .25 * b[1]], [.25 * a[0] + .75 * b[0], .25 * a[1] + .75 * b[1]]); } p = o; } return p; }
+
+// a watercolour wash: many nearly transparent, slightly different copies of one shape
+function wash(ctx, pts, color, o = {}) {
+  const layers = o.layers ?? 22, alpha = o.alpha ?? .07, v = o.v ?? .3, bv = o.bv ?? .4, edge = o.edge ?? .5;
+  const base = bv ? deform(pts, 3, bv) : pts;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [x, y] of base) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const pad = 50; x0 = Math.floor(x0 - pad); y0 = Math.floor(y0 - pad); x1 += pad; y1 += pad;
+  const off = mk(x1 - x0, y1 - y0), oc = off.getContext('2d');
+  oc.translate(-x0, -y0); oc.fillStyle = color;
+  for (let i = 0; i < layers; i++) { oc.globalAlpha = alpha; path(oc, v ? deform(base, 3, v) : base); oc.fill(); }
+  if (edge) { oc.globalAlpha = Math.min(1, alpha * edge * 2.4); oc.strokeStyle = color; oc.lineWidth = 2; for (let k = 0; k < 2; k++) { path(oc, deform(base, 2, v * .3)); oc.stroke(); } }
+  ctx.save(); ctx.globalCompositeOperation = o.mode || 'multiply'; ctx.drawImage(off, x0, y0); ctx.restore();
+}
+function ink(ctx, p, w = 2, a = .6, closed = true, col = '59,47,42') {
+  ctx.save(); ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); p.forEach(([x, y], i) => { const jx = x + gauss() * .5, jy = y + gauss() * .5; i ? ctx.lineTo(jx, jy) : ctx.moveTo(jx, jy); });
+  if (closed) ctx.closePath(); ctx.stroke(); ctx.restore();
+}
+
+// paper grain
+const grain = mk(256, 256);
+{ const gc = grain.getContext('2d'), id = gc.createImageData(256, 256);
+  for (let i = 0; i < id.data.length; i += 4) { const v = 232 + Math.random() * 23; id.data[i] = v; id.data[i + 1] = v - 2; id.data[i + 2] = v - 6; id.data[i + 3] = 255; }
+  gc.putImageData(id, 0, 0); const t = mk(256, 256), tc = t.getContext('2d'); tc.filter = 'blur(0.6px)'; tc.drawImage(grain, 0, 0); gc.clearRect(0, 0, 256, 256); gc.drawImage(t, 0, 0); }
+let grainPat = null;
+
+// ---------- painted layers ----------
+const SKY_TOP = 700;          // the sky canvas reaches 700px above the pond view, for the opening pan
+const PAR = { far: .35, bank: .7, water: 1, fg: 1.15 };
+const JUT = [[2250, 418], [2290, 430], [2320, 458], [2370, 480], [2440, 494], [2540, 500], [2640, 494], [2720, 474], [2780, 446], [2840, 418]];
+function bankY(x) { if (x <= JUT[0][0] || x >= JUT[JUT.length - 1][0]) return 0; for (let i = 1; i < JUT.length; i++) if (x <= JUT[i][0]) { const [x0, y0] = JUT[i - 1], [x1, y1] = JUT[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return 0; }
+function pipMaxX() { return chapter === 4 || chapter === 6 ? 4600 : chapter === 3 ? (C3.open ? 4000 : actors.goose.x - 80) : 2240; }
+const SHORE = [[540, 414], [600, 428], [632, 452], [646, 490], [652, 540], [668, 600], [694, 660], [720, 720], [740, 780]];
+const LAND = [[-60, 396], [200, 398], [420, 404], ...SHORE, [-60, 780]];
+function shoreX(y) { for (let i = 1; i < SHORE.length; i++) { const [x0, y0] = SHORE[i - 1], [x1, y1] = SHORE[i]; if (y <= y1) return x0 + (x1 - x0) * clamp((y - y0) / (y1 - y0), 0, 1); } return 740; }
+const LW = k => Math.ceil(W + (WW - W) * PAR[k]) + 40;
+const LW0 = k => Math.ceil(W + (WW0 - W) * PAR[k]) + 40; // the width the original pond was painted at
+const L = {};
+
+async function paintWorld(progress) {
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  // sky
+  L.sky = mk(W, H + SKY_TOP); let c = L.sky.getContext('2d');
+  wash(c, rect(-80, -80, W + 80, H + SKY_TOP + 80, 6), '#c5ced0', { layers: 12, alpha: .1, v: .05, bv: .05, edge: 0 });
+  wash(c, rect(-80, -80, W + 80, 420, 6), '#b4c2c9', { layers: 10, alpha: .08, v: .15, bv: .2, edge: 0 });
+  wash(c, rect(-80, SKY_TOP + 160, W + 80, SKY_TOP + 430, 6), '#d6cdb7', { layers: 12, alpha: .07, v: .25, bv: .2, edge: 0 });
+  for (let i = 0; i < 6; i++) wash(c, ell(R() * W, 120 + R() * 500, 160 + R() * 120, 30 + R() * 20, 12), '#bcc6c6', { layers: 8, alpha: .06, v: .3, bv: .4, edge: 0 });
+  progress('Painting the sky…'); await tick();
+  // far hills and trees
+  L.far = mk(LW('far'), H); c = L.far.getContext('2d');
+  const FW0 = LW0('far'); const hill = []; for (let x = -60; x <= FW0 + 60; x += 90) hill.push([x, 300 + Math.sin(x / 230) * 26 + gauss() * 8]);
+  wash(c, [...hill, [FW0 + 60, 420], [-60, 420]], '#b3b8a5', { layers: 16, alpha: .07, v: .2, bv: .15 });
+  const tc = ['#939d80', '#808a6e', '#9aa085', '#87916f'];
+  for (let x = -40; x < FW0 + 40; x += 56 + R() * 30) { const r = 40 + R() * 40; wash(c, ell(x, 372 - r * .45, r, r * .9, 10), tc[(R() * 4) | 0], { layers: 14, alpha: .09, v: .3, bv: .35 }); }
+  progress('Painting the trees…'); await tick();
+  // back bank
+  L.bank = mk(LW('bank'), H); c = L.bank.getContext('2d');
+  const BW0 = LW0('bank'); const bt = []; for (let x = -60; x <= BW0 + 60; x += 120) bt.push([x, 382 + gauss() * 5]);
+  wash(c, [...bt, [BW0 + 60, 424], [-60, 424]], '#a7a684', { layers: 18, alpha: .08, v: .2, bv: .1 });
+  wash(c, rect(-60, 410, BW0 + 60, 426, 8), '#8d8a6a', { layers: 10, alpha: .1, v: .15, bv: .1 });
+  for (let x = 80; x < BW0; x += 260 + R() * 200) wash(c, ell(x, 392, 50 + R() * 30, 22, 10), '#7f8a62', { layers: 12, alpha: .1, v: .3, bv: .3 });
+  progress('Painting the water…'); await tick();
+  // water + right bank (world layer)
+  L.water = mk(WW, H); c = L.water.getContext('2d');
+  wash(c, rect(-60, 418, WW0 + 60, H + 60, 10), '#8fa4a6', { layers: 18, alpha: .08, v: .08, bv: .05 });
+  const deep = []; for (let x = -60; x <= WW0 + 60; x += 140) deep.push([x, 520 + gauss() * 10]);
+  wash(c, [...deep, [WW0 + 60, H + 60], [-60, H + 60]], '#7f9394', { layers: 14, alpha: .07, v: .2, bv: .1 });
+  for (let i = 0; i < 30; i++) wash(c, ell(R() * WW0, 440 + R() * 270, 40 + R() * 90, 4 + R() * 6, 10), '#7a8460', { layers: 8, alpha: .09, v: .3, bv: .3, edge: 0 });
+  for (let i = 0; i < 9; i++) { const x = R() * WW0, y = 620 + R() * 80, r = 26 + R() * 22; wash(c, ell(x, y, r, r * .3, 14), '#7f9a5f', { layers: 10, alpha: .12, v: .08, bv: .12 }); }
+  // a bank juts out from the far shore; the upper pond is past it
+  // lily pads all over the upper pond
+  for (let i = 0; i < 26; i++) { const x = 2900 + R() * 1150, y = 470 + R() * 220, r = 22 + R() * 20; wash(c, ell(x, y, r, r * .3, 14), '#6f9a58', { layers: 9, alpha: .12, v: .08, bv: .12 }); }
+  // the far reeds where the Turtle lives
+  const scrap = mk(1, 1).getContext('2d');
+  for (let i = 0; i < 70; i++) { const x = 4040 + R() * 280, base = 440 + R() * 280, top = 300 + R() * 120; wash(scrap, [[x - 6, base], [x + 6, base], [x + gauss() * 12, top]], i % 3 ? '#5f7048' : '#6b7a50', { layers: 6, alpha: .18, v: .05, bv: .05, edge: .3 }); }
+  // pale light along the far edge of the water and a few soft reflections
+  L.shine = mk(WW, H); c = L.shine.getContext('2d');
+  wash(c, rect(-60, 421, WW0 + 60, 433, 12), '#f3efe4', { layers: 10, alpha: .1, v: .1, bv: .06, edge: 0, mode: 'source-over' });
+  for (let i = 0; i < 26; i++) wash(c, ell(R() * WW0, 450 + R() * 250, 50 + R() * 110, 2 + R() * 2.5, 10), '#f3efe4', { layers: 6, alpha: .12, v: .2, bv: .2, edge: 0, mode: 'source-over' });
+  // the park: grass, a path, a bench, a lamp and two trees, on the left side of the pond
+  L.land = mk(820, H); c = L.land.getContext('2d');
+  c.save(); path(c, LAND); c.clip(); c.fillStyle = PAPER; c.fillRect(-80, 0, 900, H);
+  wash(c, LAND, '#a8ae7e', { layers: 16, alpha: .09, v: .05, bv: .03 });
+  for (let i = 0; i < 14; i++) wash(c, ell(R() * 640, 430 + R() * 280, 40 + R() * 70, 6 + R() * 8, 10), '#93a06c', { layers: 8, alpha: .1, v: .3, bv: .3, edge: 0 });
+  wash(c, SHORE.map(([x, y]) => [x - 4, y]).concat(SHORE.slice().reverse().map(([x, y]) => [x - 26, y])), '#8a7d5c', { layers: 10, alpha: .12, v: .1, bv: .05 });
+  const PATH = [[-60, 600], [150, 590], [330, 596], [500, 586], [660, 590], [668, 622], [500, 626], [330, 634], [150, 630], [-60, 642]];
+  c.fillStyle = PAPER; path(c, chaikin(PATH, 2)); c.fill(); wash(c, chaikin(PATH, 2), '#d9caa4', { layers: 10, alpha: .14, v: .05, bv: .03, edge: .4 });
+  c.restore();
+  const solid = (p, col, a = .5) => { c.save(); path(c, p); c.clip(); c.fillStyle = PAPER; c.fillRect(-80, 0, 900, H); wash(c, p, col, { layers: 8, alpha: .18, v: .04, bv: 0, edge: .5 }); c.restore(); if (a) ink(c, p, 2, a); };
+  for (const [tx, ty, r] of [[110, 560, 92], [430, 548, 76]]) {
+    solid([[tx - 9, ty + 20], [tx + 9, ty + 20], [tx + 6, ty - r * 1.6], [tx - 6, ty - r * 1.6]], '#7d6a52', .45);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; solid(deform(ell(tx + Math.cos(a) * r * .55, ty - r * 2 + Math.sin(a) * r * .45, r * .62, r * .55, 12), 1, .06), i % 2 ? '#8a9668' : '#7c8a5c', 0); }
+    wash(c, ell(tx, ty - r * 2.05, r * .9, r * .75, 14), '#76845a', { layers: 8, alpha: .1, v: .2, bv: .2, edge: 0 });
+  }
+  solid([[220, 548], [330, 548], [330, 556], [220, 556]], '#8b6a4a', .5);
+  solid([[222, 520], [328, 520], [328, 530], [222, 530]], '#8b6a4a', .5);
+  for (const x of [230, 318]) solid([[x, 520], [x + 6, 520], [x + 6, 578], [x, 578]], '#6f5640', .5);
+  solid([[86, 384], [94, 384], [96, 604], [84, 604]], '#4f4a46', .5);
+  solid(chaikin([[76, 360], [104, 360], [108, 386], [72, 386]], 1), '#e9dcb0', .55);
+  for (const [bx, by] of [[30, 582], [560, 560], [340, 650]]) solid(deform(ell(bx, by, 46, 22, 12), 1, .08), '#8a986a', .35);
+  // the grassy bank that juts out between the duck pond and the upper pond
+  L.jut = mk(720, H); c = L.jut.getContext('2d'); c.translate(-2200, 0);
+  const JP = [...JUT, [2860, 417], [2230, 417]];
+  c.save(); path(c, JP); c.clip(); c.fillStyle = PAPER; c.fillRect(2190, 410, 720, 120);
+  wash(c, JP, '#a3ad7f', { layers: 16, alpha: .1, v: .04, bv: .02 });
+  for (let i = 0; i < 6; i++) wash(c, ell(2300 + R() * 480, 430 + R() * 40, 40 + R() * 40, 5 + R() * 5, 10), '#93a06c', { layers: 8, alpha: .1, v: .3, bv: .3, edge: 0 });
+  wash(c, JUT.map(([x, y]) => [x, y - 9]).concat(JUT.slice().reverse().map(([x, y]) => [x, y + 3])), '#8a7d5c', { layers: 10, alpha: .14, v: .08, bv: .03 });
+  c.restore();
+  for (const cx of [2330, 2600, 2740]) for (let k = 0; k < 5; k++) { const x = cx + R() * 40, by = bankY(x) - 2; wash(c, [[x - 4, by], [x + 4, by], [x + gauss() * 8, by - 50 - R() * 50]], '#6b7a50', { layers: 6, alpha: .2, v: .05, bv: .05, edge: .3 }); }
+  for (const [bx, r] of [[2450, 34], [2530, 28]]) { const by = bankY(bx) - 18; c.save(); path(c, ell(bx, by, r, r * .6, 12)); c.clip(); c.fillStyle = PAPER; c.fillRect(bx - r, by - r, r * 2, r * 2); c.restore(); wash(c, ell(bx, by, r, r * .6, 12), '#879566', { layers: 8, alpha: .18, v: .05, bv: .05 }); }
+  progress('Painting the reeds…'); await tick();
+  // foreground reeds
+  L.fg = mk(LW('fg'), H); c = L.fg.getContext('2d');
+  const reedAt = (x0, n) => { for (let i = 0; i < n; i++) { const x = x0 + R() * 90, top = 520 + R() * 110, lean = gauss() * 10; wash(c, [[x - 5, H + 10], [x + 5, H + 10], [x + 2 + lean, top]], '#6b7a50', { layers: 8, alpha: .16, v: .05, bv: .05, edge: .3 }); } };
+  reedAt(700, 9);
+  for (let x = 700; x < LW0('fg') - 200; x += 520 + R() * 300) reedAt(x, 5 + (R() * 4 | 0));
+  { const keep = c; c = scrap; reedAt(LW0('fg') - 120, 8); c = keep; }
+  // ---- everything past the old end of the pond is painted last, so the rest of the pond looks exactly as before ----
+  // far hills, trees and back bank carry on to the new end
+  c = L.far.getContext('2d'); const FW = L.far.width;
+  const hill2 = []; for (let x = FW0 - 200; x <= FW + 60; x += 90) hill2.push([x, 300 + Math.sin(x / 230) * 26 + gauss() * 8]);
+  wash(c, [...hill2, [FW + 60, 420], [FW0 - 200, 420]], '#b3b8a5', { layers: 16, alpha: .07, v: .05, bv: .15 });
+  for (let x = FW0 + 20; x < FW + 40; x += 56 + R() * 30) { const r = 40 + R() * 40; wash(c, ell(x, 372 - r * .45, r, r * .9, 10), tc[(R() * 4) | 0], { layers: 14, alpha: .09, v: .3, bv: .35 }); }
+  c = L.bank.getContext('2d'); const BW = L.bank.width;
+  const bt2 = []; for (let x = BW0 - 120; x <= BW + 60; x += 120) bt2.push([x, 382 + gauss() * 5]);
+  wash(c, [...bt2, [BW + 60, 424], [BW0 - 120, 424]], '#a7a684', { layers: 18, alpha: .08, v: .05, bv: .1 });
+  wash(c, rect(BW0 - 60, 410, BW + 60, 426, 4), '#8d8a6a', { layers: 10, alpha: .1, v: .05, bv: .1 });
+  for (let x = BW0 + 100; x < BW; x += 260 + R() * 200) wash(c, ell(x, 392, 50 + R() * 30, 22, 10), '#7f8a62', { layers: 12, alpha: .1, v: .3, bv: .3 });
+  // water
+  // the new water is painted on its own sheet and cross-faded into the old water, so there's no seam
+  c = L.water.getContext('2d');
+  const XA = 4080, XB = 4300, fade = (ctx, inv) => { const gr = ctx.createLinearGradient(XA, 0, XB, 0); gr.addColorStop(0, `rgba(0,0,0,${inv ? 0 : 1})`); gr.addColorStop(1, `rgba(0,0,0,${inv ? 1 : 0})`); return gr; };
+  c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = fade(c, true); c.fillRect(XA, 0, WW - XA + 80, H); c.restore();
+  const sheet = mk(WW - 3900, H), sc = sheet.getContext('2d'); sc.translate(-3900, 0);
+  wash(sc, rect(3860, 418, WW + 60, H + 60, 8), '#8fa4a6', { layers: 18, alpha: .08, v: .03, bv: .05 });
+  const deep2 = []; for (let x = 3860; x <= WW + 60; x += 140) deep2.push([x, 520 + gauss() * 10]);
+  wash(sc, [...deep2, [WW + 60, H + 60], [3860, H + 60]], '#7f9394', { layers: 14, alpha: .07, v: .05, bv: .1 });
+  for (let i = 0; i < 10; i++) wash(sc, ell(3950 + R() * (WW - 3950), 440 + R() * 270, 40 + R() * 90, 4 + R() * 6, 10), '#7a8460', { layers: 8, alpha: .09, v: .3, bv: .3, edge: 0 });
+  sc.globalCompositeOperation = 'destination-in'; sc.fillStyle = fade(sc, true); sc.fillRect(3860, 0, WW - 3800, H);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(sheet, 3900, 0); c.restore();
+  // a long patch of tall reeds to swim through: the back half sits behind the ducks...
+  for (let i = 0; i < 90; i++) { const x = 4060 + R() * 500, base = 428 + R() * 70, top = 290 + R() * 110; wash(c, [[x - 6, base], [x + 6, base], [x + gauss() * 12, top]], i % 3 ? '#5f7048' : '#6b7a50', { layers: 6, alpha: .18, v: .05, bv: .05, edge: .3 }); }
+  // ...and past it, a quiet open clearing where the Turtle lives
+  wash(c, ell(4800, 600, 260, 70, 18), '#a9b9ae', { layers: 10, alpha: .08, v: .1, bv: .1, edge: 0 });
+  for (const [x, y, r] of [[4640, 520, 30], [4700, 640, 36], [4960, 520, 28], [4930, 650, 32], [4600, 600, 24]]) wash(c, ell(x, y, r, r * .3, 14), '#6f9a58', { layers: 9, alpha: .12, v: .08, bv: .12 });
+  c = L.shine.getContext('2d');
+  wash(c, rect(WW0 - 40, 421, WW + 60, 433, 6), '#f3efe4', { layers: 10, alpha: .1, v: .05, bv: .06, edge: 0, mode: 'source-over' });
+  for (let i = 0; i < 7; i++) wash(c, ell(4600 + R() * 400, 460 + R() * 230, 50 + R() * 90, 2 + R() * 2.5, 10), '#f3efe4', { layers: 6, alpha: .14, v: .2, bv: .2, edge: 0, mode: 'source-over' });
+  // ...and the front half of the reeds is drawn over the ducks, so Pip swims through them
+  L.reedfg = mk(620, H); c = L.reedfg.getContext('2d'); c.translate(-4040, 0);
+  for (let i = 0; i < 46; i++) { const x = 4070 + R() * 490, base = 612 + R() * 120, top = 430 + R() * 110, lean = gauss() * 10; wash(c, [[x - 5, base], [x + 5, base], [x + lean, top]], i % 3 ? '#5f7048' : '#6b7a50', { layers: 6, alpha: .2, v: .05, bv: .05, edge: .3 }); }
+  for (const cx of [4120, 4330, 4520]) for (let k = 0; k < 3; k++) { const x = cx + R() * 30, top = 470 + R() * 40; wash(c, ell(x, top, 5, 16, 10), '#7a5a3c', { layers: 5, alpha: .3, v: .05, bv: .05, edge: .3 }); }
+  // water lilies in the clearing
+  L.lilies = mk(500, H); c = L.lilies.getContext('2d'); c.translate(-4560, 0);
+  for (const [x, y] of [[4642, 514], [4704, 632], [4962, 514], [4930, 644]]) { for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; wash(c, ell(x + Math.cos(a) * 7, y - 6 + Math.sin(a) * 3, 7, 4, 10, a), k % 2 ? '#f4e6ea' : '#efd2dc', { layers: 5, alpha: .3, v: .05, bv: .05, edge: .4, mode: 'source-over' }); } wash(c, ell(x, y - 8, 4, 3, 8), '#e9c95a', { layers: 4, alpha: .4, v: .05, bv: .05, edge: 0, mode: 'source-over' }); }
+}
+
+// ---------- ducks ----------
+const SHAPES = {
+  adult: {
+    body: [[-82, -30], [-60, -24], [-35, -30], [0, -32], [22, -30], [30, -38], [32, -56], [36, -70], [46, -80], [60, -81], [70, -73], [74, -66], [76, -56], [66, -53], [56, -45], [50, -30], [55, -12], [46, 4], [20, 12], [-30, 12], [-62, 4], [-80, -14]],
+    head: [[30, -40], [32, -56], [36, -70], [46, -80], [60, -81], [70, -73], [74, -66], [76, -56], [66, -53], [56, -45], [48, -40]],
+    bill: [[71, -68], [97, -64], [101, -59], [97, -55], [75, -55]],
+    wing: [[-58, -20], [-24, -28], [14, -25], [24, -14], [2, -5], [-40, -7], [-70, -14]],
+    eye: [60, -68], er: 3.2
+  },
+  chick: {
+    body: [[-46, -22], [-34, -18], [-20, -26], [0, -30], [14, -30], [20, -40], [20, -54], [28, -68], [42, -72], [56, -66], [60, -54], [56, -44], [46, -38], [36, -34], [38, -18], [30, 0], [10, 8], [-22, 8], [-40, 0], [-48, -12]],
+    head: [[18, -38], [20, -54], [28, -68], [42, -72], [56, -66], [60, -54], [56, -44], [46, -38], [36, -34]],
+    bill: [[56, -58], [72, -55], [73, -50], [57, -48]],
+    wing: [[-28, -18], [-8, -24], [12, -20], [10, -10], [-10, -6], [-30, -10]],
+    eye: [46, -58], er: 3.4
+  }
+};
+SHAPES.goose = {
+  body: [[-95, -30], [-70, -26], [-40, -34], [0, -38], [30, -36], [44, -46], [48, -70], [50, -96], [54, -116], [64, -126], [80, -126], [90, -118], [92, -108], [84, -104], [70, -104], [62, -96], [60, -70], [62, -44], [66, -20], [56, 2], [24, 12], [-40, 12], [-76, 4], [-94, -14]],
+  head: [[44, -46], [48, -70], [50, -96], [54, -116], [64, -126], [80, -126], [90, -118], [92, -108], [84, -104], [70, -104], [62, -96], [60, -70], [62, -44]],
+  bill: [[88, -118], [104, -114], [105, -108], [90, -106]],
+  wing: [[-70, -22], [-30, -32], [20, -30], [34, -18], [10, -6], [-40, -8], [-80, -14]],
+  eye: [76, -116], er: 3.2
+};
+const CAST = {
+  pip:     { shape: 'chick', s: 1.25, body: '#f7c843', head: '#f7c843', wing: '#f1b23c', bill: '#ef7f2e', eyes: 'open' },
+  bo:      { shape: 'chick', s: 1.25, body: '#dcc28e', head: '#d6ba84', wing: '#c4a46c', bill: '#d0905a', eyes: 'tired', droop: .62 },
+  mum:     { shape: 'adult', s: 1.22, body: '#b3a089', head: '#a6957b', wing: '#8a7a63', bill: '#c7955c', eyes: 'tired' },
+  reed:    { shape: 'adult', s: 1.28, body: '#b8ab95', head: '#6f8a73', wing: '#8a7d68', bill: '#c9b267', eyes: 'tired', ring: true },
+  mallory: { shape: 'adult', s: 1.18, body: '#aa9f8d', head: '#9b917d', wing: '#857a67', bill: '#c08f5c', eyes: 'grumpy' },
+  gus:     { shape: 'adult', s: 1.2, body: '#b5aa98', head: '#a59a86', wing: '#8b806d', bill: '#bf9a66', eyes: 'old', angel: true },
+  goose:   { shape: 'goose', s: 1.15, body: '#aa9f8c', head: '#33302c', wing: '#7f766a', bill: '#2d2926', eyes: 'grumpy', strap: true },
+  frog:    { shape: 'frog', s: 1 },
+  fish:    { shape: 'fish', s: 1 },
+  turtle:  { shape: 'turtle', s: 1 },
+  dot:     { shape: 'chick', s: .8, body: '#fbe08a', head: '#fbe08a', wing: '#f3cd62', bill: '#ef8a3a', eyes: 'open' },
+  pebble:  { shape: 'chick', s: .76, body: '#f3d27a', head: '#f0cc70', wing: '#e3b85a', bill: '#ea8436', eyes: 'open' },
+  sprout:  { shape: 'chick', s: .72, body: '#f7e7a8', head: '#f5e19a', wing: '#e8cf7c', bill: '#ef9244', eyes: 'open' }
+};
+const SLEEP = {}, EAGER = {}; let eagerOn = false;
+function duckSprite(def) {
+  const S = SHAPES[def.shape], s = def.s;
+  const sc = p => p.map(([x, y]) => [x * s, y * s]);
+  const body = deform(chaikin(sc(S.body), 2), 1, .012);
+  const all = [...S.body, ...S.bill, [-70, -84]], pad = 34;
+  const minx = Math.min(...all.map(p => p[0])) * s - pad, miny = Math.min(...all.map(p => p[1])) * s - pad;
+  const cw = Math.max(...all.map(p => p[0])) * s + pad - minx, ch = Math.max(...all.map(p => p[1])) * s + pad - miny;
+  const cvs = mk(cw, ch), c = cvs.getContext('2d');
+  c.translate(-minx, -miny);
+  c.save(); path(c, body); c.clip();
+  c.fillStyle = PAPER; c.fillRect(minx, miny, cw, ch);
+  wash(c, body, def.body, { layers: 10, alpha: .15, v: .03, bv: 0, edge: .8 });
+  wash(c, chaikin(sc(S.head), 2), def.head, { layers: 8, alpha: .12, v: .04, bv: 0, edge: 0 });
+  let wing = chaikin(sc(S.wing), 2);
+  if (def.droop) {
+    // the wing tip twists up and away from the body: the start of angel wing
+    const ax = Math.max(...wing.map(p => p[0])) - 4 * s, ay = -20 * s, a = def.droop;
+    wing = wing.map(([x, y]) => { const k = clamp((ax - x) / (40 * s), 0, 1.4), dx = x - ax, dy = y - ay, r = a * k; return [ax + dx * Math.cos(r) + dy * Math.sin(r), ay - dx * Math.sin(r) + dy * Math.cos(r) - 4 * k * s]; });
+  }
+  if (!def.droop) wash(c, wing, def.wing, { layers: 8, alpha: .16, v: .03, bv: 0, edge: .9 });
+  if (def.angel) wash(c, chaikin(sc([[-30, -26], [10, -26], [22, -14], [0, -6], [-30, -10]]), 2), def.wing, { layers: 8, alpha: .16, v: .03, bv: 0, edge: .9 });
+  c.restore();
+  if (def.droop) { c.fillStyle = PAPER; path(c, wing); c.fill(); wash(c, wing, def.wing, { layers: 8, alpha: .18, v: .03, bv: 0, edge: .9 }); }
+  if (def.angel) {
+    // flight feathers sticking out sideways and up, the way angel wing looks
+    const F = [[[-6, -26], [-58, -70], [-66, -66], [-12, -20]], [[-4, -24], [-46, -78], [-54, -76], [-10, -20]], [[-2, -24], [-32, -80], [-40, -80], [-8, -20]], [[0, -24], [-18, -76], [-26, -78], [-6, -20]]];
+    for (const f of F) { const p = chaikin(sc(f), 1); c.fillStyle = PAPER; path(c, p); c.fill(); wash(c, p, def.wing, { layers: 6, alpha: .2, v: .02, bv: 0, edge: .8 }); ink(c, p, 1.6, .55); }
+  } else ink(c, wing, 1.6, def.droop ? .6 : .45);
+  const bill = chaikin(sc(S.bill), 1);
+  c.fillStyle = PAPER; path(c, bill); c.fill();
+  wash(c, bill, def.bill, { layers: 8, alpha: .2, v: .02, bv: 0, edge: .5 });
+  ink(c, bill, 1.6, .55);
+  ink(c, body, 2, .62);
+  const [ex, ey] = [S.eye[0] * s, S.eye[1] * s], er = S.er * s;
+  c.strokeStyle = 'rgba(40,28,22,.85)'; c.lineWidth = 2; c.lineCap = 'round';
+  if (def.sleep) {
+    // closed eye: a soft downward curve with two little lashes
+    c.lineWidth = 2.2; c.beginPath(); c.moveTo(ex - er * 1.5, ey - er * .3); c.quadraticCurveTo(ex, ey + er * 1.3, ex + er * 1.5, ey - er * .3); c.stroke();
+    c.lineWidth = 1.6; c.beginPath(); c.moveTo(ex - er * .5, ey + er * .55); c.lineTo(ex - er * .8, ey + er * 1.3); c.moveTo(ex + er * .5, ey + er * .55); c.lineTo(ex + er * .8, ey + er * 1.3); c.stroke();
+    c.lineWidth = 2;
+  } else {
+  c.fillStyle = '#1f1712'; c.beginPath(); c.arc(ex, ey, er, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(ex + er * .35, ey - er * .4, er * .32, 0, 7); c.fill();
+  }
+  if (def.eyes === 'tired' && !def.sleep) { c.fillStyle = def.head; c.beginPath(); c.arc(ex, ey, er + .6, Math.PI, 0); c.fill(); c.beginPath(); c.moveTo(ex - er - 1.5, ey); c.lineTo(ex + er + 1.5, ey + .5); c.stroke(); }
+  if (def.eyes === 'old') { c.beginPath(); c.moveTo(ex - er - 2, ey - er - 2.5); c.quadraticCurveTo(ex, ey - er - 5, ex + er + 2, ey - er - 2); c.stroke(); }
+  if (def.eyes === 'grumpy') { c.beginPath(); c.moveTo(ex - er * 2, ey - er * 2.2); c.lineTo(ex + er * 1.6, ey - er * 1.2); c.stroke(); }
+  if (def.strap) { c.fillStyle = 'rgba(246,241,230,.95)'; c.beginPath(); c.ellipse(70 * s, -110 * s, 8 * s, 5 * s, -.5, 0, 7); c.fill(); }
+  if (def.ring) { c.strokeStyle = 'rgba(246,241,230,.9)'; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(31 * s, -41 * s); c.quadraticCurveTo(40 * s, -38 * s, 48 * s, -42 * s); c.stroke(); }
+  return { cvs, ox: -minx, oy: -miny };
+}
+function breadSprite(r, col = '#d9c399') {
+  const p = deform(ell(0, 0, r, r * .45, 12), 2, .08), cvs = mk(r * 2 + 40, r + 40), c = cvs.getContext('2d');
+  c.translate(r + 20, r * .5 + 20); c.save(); path(c, p); c.clip(); c.fillStyle = PAPER; c.fillRect(-r - 20, -r, r * 2 + 40, r * 2);
+  wash(c, p, col, { layers: 8, alpha: .2, v: .1, bv: 0, edge: .6 }); wash(c, ell(r * .2, 0, r * .3, r * .15, 8), '#9aa35a', { layers: 5, alpha: .2, v: .2, bv: .2, edge: 0 });
+  c.restore(); ink(c, p, 1, .3); return { cvs, ox: r + 20, oy: r * .5 + 20 };
+}
+
+// ---------- world state ----------
+const actors = {
+  pip:     { x: 1400, y: 525, f: 1, ph: 0 },
+  bo:      { x: 1555, y: 505, f: -1, ph: 1.3 },
+  mum:     { x: 880, y: 492, f: 1, ph: 2.1 },
+  mallory: { x: 1120, y: 548, f: -1, ph: .7 },
+  reed:    { x: 2210, y: 470, f: 1, ph: 2.8, hop: 0, hopT: 2.5 },
+  gus:     { x: 1880, y: 568, f: -1, ph: 1.9 },
+  goose:   { x: 2150, y: 520, f: -1, ph: 1.1, show: false },
+  frog:    { x: 1440, y: 512, f: -1, ph: .4, show: false, hopY: 0 },
+  fish:    { x: 1250, y: 612, f: -1, ph: .2, show: false, up: 0 },
+  turtle:  { x: 4800, y: 566, f: -1, ph: 0, show: false },
+  dot:     { x: 900, y: 520, f: 1, ph: .5, show: false },
+  pebble:  { x: 880, y: 540, f: 1, ph: 1.6, show: false },
+  sprout:  { x: 860, y: 560, f: 1, ph: 2.4, show: false }
+};
+let NPC = ['bo', 'mum', 'mallory', 'reed', 'gus'];
+const breads = [[800, 470, 22], [1180, 592, 18], [1720, 480, 20], [1960, 612, 24], [1350, 640, 16], [2060, 520, 18], [3080, 600, 18], [3560, 520, 20]].map(([x, y, r], i) => ({ x, y, r, ph: i * 1.7 }));
+const SPR = {}, BSPR = [];
+let camX = 760, camY = -SKY_TOP, t = 0, state = 'title', tPan = 0;
+const keys = {};
+let target = null;
+const talked = new Set();
+let firstChat = false;
+
+// ---------- audio ----------
+let AC = null, master, musicG, sfxG, musicOn = true, sfxOn = true, nextBar = 0, bar = 0, mTimer = null;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function initAudio() {
+  if (AC) return;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);
+  musicG = AC.createGain(); musicG.gain.value = musicOn ? .55 : 0; musicG.connect(master);
+  sfxG = AC.createGain(); sfxG.gain.value = sfxOn ? .5 : 0; sfxG.connect(master);
+  nextBar = AC.currentTime + .2; mTimer = setInterval(sched, 200);
+}
+const CHORDS = [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 52, 57], [43, 50, 55, 59]];
+const PENTA = [72, 74, 76, 79, 81, 84];
+function sched() {
+  const barLen = 3.8;
+  while (nextBar < AC.currentTime + 1) {
+    const ch = CHORDS[bar % 4];
+    for (const m of ch) pad(mtof(m), nextBar, barLen + 1.2);
+    for (let b = 0; b < 4; b++) if (Math.random() < .42) pluck(mtof(PENTA[(Math.random() * PENTA.length) | 0]), nextBar + b * barLen / 4 + Math.random() * .08);
+    nextBar += barLen; bar++;
+  }
+}
+function pad(f, at, dur) {
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(musicG);
+  const gn = AC.createGain(); gn.gain.setValueAtTime(0, at); gn.gain.linearRampToValueAtTime(.045, at + 1.4); gn.gain.linearRampToValueAtTime(0, at + dur); gn.connect(lp);
+  for (const d of [-5, 5]) { const o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = d; o.connect(gn); o.start(at); o.stop(at + dur + .1); }
+}
+function pluck(f, at) {
+  const gn = AC.createGain(); gn.gain.setValueAtTime(0, at); gn.gain.linearRampToValueAtTime(.05, at + .01); gn.gain.exponentialRampToValueAtTime(.0005, at + 1.6); gn.connect(musicG);
+  const o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(gn); o.start(at); o.stop(at + 1.7);
+}
+function blip(sp) {
+  if (!AC || !sfxOn) return;
+  const at = AC.currentTime, gn = AC.createGain(); gn.gain.setValueAtTime(0, at); gn.gain.linearRampToValueAtTime(.08, at + .005); gn.gain.exponentialRampToValueAtTime(.001, at + .07); gn.connect(sfxG);
+  const o = AC.createOscillator(); o.type = sp.wave; o.frequency.value = sp.pitch * (1 + (Math.random() - .5) * .12);
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; o.connect(lp); lp.connect(gn); o.start(at); o.stop(at + .08);
+}
+function quack() {
+  if (!AC || !sfxOn) return;
+  const at = AC.currentTime;
+  for (const dl of [0, .22]) {
+    const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(640, at + dl); o.frequency.exponentialRampToValueAtTime(390, at + dl + .16);
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1150; bp.Q.value = 2.2;
+    const gn = AC.createGain(); gn.gain.setValueAtTime(0, at + dl); gn.gain.linearRampToValueAtTime(.32, at + dl + .015); gn.gain.exponentialRampToValueAtTime(.001, at + dl + .18);
+    o.connect(bp); bp.connect(gn); gn.connect(sfxG); o.start(at + dl); o.stop(at + dl + .2);
+  }
+}
+function splash(v = .12) {
+  if (!AC || !sfxOn) return;
+  const at = AC.currentTime, len = .35, buf = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+  const src = AC.createBufferSource(); src.buffer = buf; const lp = AC.createBiquadFilter(); lp.type = 'bandpass'; lp.frequency.value = 900;
+  const gn = AC.createGain(); gn.gain.value = v; src.connect(lp); lp.connect(gn); gn.connect(sfxG); src.start(at);
+}
+
+// ---------- dialogue ----------
+const SP = {
+  pip:     { name: 'Pip', col: '#f7c843', pitch: 880, wave: 'triangle' },
+  think:   { name: 'Pip', col: '#f7c843', pitch: 700, wave: 'sine', think: true },
+  bo:      { name: 'Bo', col: '#e2cd9c', pitch: 640, wave: 'triangle' },
+  gus:     { name: 'Old Gus', col: '#d8cfbf', pitch: 260, wave: 'triangle' },
+  mum:     { name: 'Mum', col: '#dacbb3', pitch: 520, wave: 'triangle' },
+  reed:    { name: 'Uncle Reed', col: '#b9c9b3', pitch: 300, wave: 'square' },
+  mallory: { name: 'Mallory', col: '#cfc6b6', pitch: 400, wave: 'sawtooth' }
+};
+const DLG = {
+  intro: [
+    { w: 'pip', t: 'Bo! Bo! Race you to the lily pads!' },
+    { w: 'bo', t: '...Not today, Pip.' },
+    { choices: [
+      { t: 'Come on, just one race!', r: [{ w: 'bo', t: 'I said not today.' }] },
+      { t: 'You said that yesterday.', r: [{ w: 'bo', t: 'And I meant it yesterday too.' }] },
+      { t: 'Are you okay?', r: [{ w: 'bo', t: "I'm fine. I'm just... tired." }] }] },
+    { w: 'bo', t: "You're always so much, Pip. Can you go bug someone else?" },
+    { w: 'pip', t: '...Oh. Okay.' }],
+  bo: [{ w: 'bo', t: 'Zzz... not now, Pip...' }],
+  mum: [
+    { w: 'mum', t: 'Mmm... hello, sweet pea.' },
+    { w: 'pip', t: "Mum, Bo won't play with me. Nobody wants to play." },
+    { w: 'mum', t: "Everyone's just a little tired lately, Pip. Mummy too." },
+    { choices: [
+      { t: "But you're not old!", r: [{ w: 'mum', t: "Ha. I don't feel old, love. I just feel... heavy." }] },
+      { t: 'Tired from what?', r: [{ w: 'mum', t: "From... I don't know, really. Nothing, I suppose." }] },
+      { t: 'Can I get you anything?', r: [{ w: 'mum', t: "That's sweet. The humans will bring food this afternoon." }] }] },
+    { w: 'mum', t: 'Go on. Play nicely.' }],
+  mumAgain: [{ w: 'mum', t: "Mummy's just resting her eyes, sweet pea." }],
+  reed: [
+    { w: 'reed', t: 'Hup— hnnf. Hup—' },
+    { w: 'pip', t: 'Uncle Reed? What are you doing?' },
+    { w: 'reed', t: 'Getting up on that bank. Did it every day for years.' },
+    { w: 'reed', t: 'Now my legs just... don\'t.' },
+    { choices: [
+      { t: 'Want me to push?', r: [{ w: 'reed', t: "You're a duckling, kid. You'd get squished." }] },
+      { t: 'Maybe the bank got taller?', r: [{ w: 'reed', t: 'Ha! Maybe it did. Maybe it did.' }] },
+      { t: 'Do you want to play instead?', r: [{ w: 'reed', t: 'Not today, kid. My bones are tired.' }] }] },
+    { w: 'reed', t: "I'll try again tomorrow." }],
+  reedAgain: [{ w: 'reed', t: 'Hup— no. Tomorrow. Definitely tomorrow.' }],
+  mallory: [
+    { w: 'mallory', t: 'What.' },
+    { w: 'pip', t: "Hi Mallory! There's loads of pondweed over here. Want some?" },
+    { w: 'mallory', t: 'Not hungry.' },
+    { choices: [
+      { t: "You're never hungry!", r: [{ w: 'mallory', t: "And you're never quiet." }] },
+      { t: "But you haven't eaten all day.", r: [{ w: 'mallory', t: "Don't need to." }] },
+      { t: 'Okay... sorry.', r: [{ w: 'mallory', t: 'Hmph.' }] }] },
+    { w: 'mallory', t: "I'm full. I'm always full. Now shoo, and wait for the humans like everyone else." }],
+  malloryAgain: [{ w: 'mallory', t: 'Still not hungry. Still not moving.' }],
+  gus: [
+    { w: 'gus', t: 'Oh, hello there, little Pip.' },
+    { w: 'pip', t: 'Hi Gus! Do you want to play?' },
+    { w: 'gus', t: "Play? Ha. These old wings haven't flown in years." },
+    { choices: [
+      { t: 'What happened to your wing?', r: [{ w: 'gus', t: 'It grew in crooked when I was young. A few of us have one like it.' }] },
+      { t: "Can't you just flap harder?", r: [{ w: 'gus', t: "Oh, I've tried, little one. It just won't fold right." }] },
+      { t: 'Does it hurt?', r: [{ w: 'gus', t: 'Not anymore. I just watch the others fly south without me.' }] }] },
+    { w: 'gus', t: 'Go on. Find someone with a bit more bounce than me.' }],
+  gusAgain: [{ w: 'gus', t: 'Still here, little one. Still not flying.' }],
+  outro: [
+    { w: 'think', t: "Bo's tired. Mum's tired. Uncle Reed can't climb the bank. Gus can't fly." },
+    { w: 'think', t: "Mallory hasn't eaten all day, and she says she's full." },
+    { w: 'think', t: 'Something is wrong with this pond.' }]
+};
+const $ = id => document.getElementById(id);
+const bub = $('bub'), nm = $('bnm'), txt = $('btxt'), chs = $('choices'), more = $('bmore'), chp = $('chp');
+const dlg = bub;
+let queue = [], cur = null, shown = 0, typing = false, onDone = null, blipN = 0, speaker = null;
+let resume = 'play';
+function talk(lines, done) { if (state !== 'dialogue') resume = state === 'cut' ? 'cut' : 'play'; queue = lines.slice(); onDone = done; state = 'dialogue'; step(); }
+const say = lines => new Promise(r => talk(lines, r));
+function step() {
+  chs.innerHTML = '';
+  if (!queue.length) { bub.style.display = 'none'; chp.style.display = 'none'; cur = null; state = resume; const d = onDone; onDone = null; d && d(); return; }
+  cur = queue.shift();
+  if (cur.choices) {
+    bub.style.display = 'none'; chp.style.display = 'flex'; chp.querySelector('.q').textContent = cur.ask || 'What do you say?';
+    cur.choices.forEach((c, i) => { const b = document.createElement('button'); b.className = 'ch'; b.innerHTML = `<b>${i + 1}</b>`; b.append(c.t); b.onclick = e => { e.stopPropagation(); pick(i); }; chs.append(b); });
+    speaker = SP.pip;
+    setTimeout(() => chs.firstChild && chs.firstChild.focus({ preventScroll: true }), 30);
+    return;
+  }
+  chp.style.display = 'none'; bub.style.display = 'block';
+  speaker = SP[cur.w]; nm.textContent = speaker.name; nm.style.background = speaker.col;
+  bub.classList.toggle('think', !!speaker.think);
+  bub.style.width = ''; bub.style.left = '0px'; txt.textContent = cur.t; bub.style.width = Math.ceil(bub.offsetWidth + 1) + 'px'; txt.textContent = '';
+  shown = 0; typing = true; more.textContent = ''; placeBubble();
+}
+function pick(i) {
+  if (!cur || !cur.choices) return; const c = cur.choices[i]; if (!c) return;
+  if (c.act) { chp.style.display = 'none'; cur = null; const pr = c.act(); queue = [...c.r, ...queue]; if (pr && pr.then) pr.then(() => setTimeout(step, 350)); else setTimeout(step, 900); return; }
+  queue = [{ w: 'pip', t: c.t }, ...c.r, ...queue]; step();
+}
+function advance() {
+  if (state !== 'dialogue' || !cur || cur.choices) return;
+  if (typing) { shown = cur.t.length; txt.textContent = cur.t; typing = false; more.textContent = '▸'; return; }
+  step();
+}
+function typeTick(dt) {
+  if (!typing) return;
+  const before = Math.floor(shown); shown += dt * 42; const n = Math.min(cur.t.length, Math.floor(shown));
+  for (let i = before; i < n; i++) if (cur.t[i] !== ' ' && (blipN++ % 2 === 0)) blip(speaker);
+  txt.textContent = cur.t.slice(0, n);
+  if (n >= cur.t.length) { typing = false; more.textContent = '▸'; }
+}
+
+// ---------- story flow ----------
+const objEl = $('obj');
+function updObj() { objEl.textContent = `Find someone who'll play   ${talked.size} / 4`; }
+function talkTo(id) {
+  if (chapter === 3) return ch3Talk(id);
+  if (chapter === 4) return ch4Talk(id);
+  if (chapter === 6) return ch6Talk(id);
+  const a = actors[id], p = actors.pip;
+  p.f = a.x > p.x ? 1 : -1; a.f = a.x > p.x ? -1 : 1;
+  if (id === 'reed') a.f = 1;
+  if (id === 'bo') return talk(DLG.bo);
+  if (talked.has(id)) return talk(DLG[id + 'Again']);
+  talk(DLG[id], () => {
+    talked.add(id); updObj();
+    if (talked.size === 4) setTimeout(() => talk(DLG.outro, finish), 600);
+  });
+}
+function finish() {
+  chapter = 1; $('endH').textContent = 'End of Chapter 1'; $('endP').textContent = "Next: later that afternoon, it's feeding time."; $('cont').style.display = '';
+  state = 'ending'; $('fade').style.opacity = 1; objEl.style.display = 'none'; $('menuBtn').style.display = 'none';
+  setTimeout(() => { $('end').style.display = 'flex'; }, 1300);
+}
+function startChapter() {
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  $('title').style.display = 'none'; $('end').style.display = 'none'; $('fade').style.opacity = 0;
+  chapter = 1; eagerOn = false; camLock = null; kid.on = false; food.length = 0; leaf = null; invEl.style.display = 'none';
+  Object.assign(actors.pip, { x: 1400, y: 525, f: 1 }); talked.clear(); updObj();
+  placeCh1();
+  camX = 760; camY = -SKY_TOP; tPan = 0; state = 'pan'; target = null;
+}
+function afterPan() {
+  state = 'play'; objEl.style.display = 'none'; $('menuBtn').style.display = 'block';
+  talk(DLG.intro, () => { objEl.style.display = 'block'; const h = $('hint'); h.style.display = 'block'; setTimeout(() => h.style.display = 'none', 9000); });
+}
+
+// ---------- input ----------
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); keys[k] = true;
+  if (k === 'escape') { toggleMenu(); return; }
+  if (state === 'menu') return;
+  if (state === 'dialogue') {
+    if (cur && cur.choices && ['1', '2', '3'].includes(k)) { pick(+k - 1); e.preventDefault(); return; }
+    if ((k === ' ' || k === 'enter' || k === 'e') && !(cur && cur.choices)) { advance(); e.preventDefault(); }
+    return;
+  }
+  if (k === 'g' && state === 'play' && C4.has) { setGog(!C4.goggles); e.preventDefault(); return; }
+  if (state === 'play' && chapter === 5 && (k === 'e' || k === ' ' || k === 'enter')) { const sp = nearSpot(); if (sp) { sp.act(); e.preventDefault(); return; } }
+  if (state === 'play' && chapter !== 2 && (k === 'e' || k === ' ' || k === 'enter')) { const it = nearItem(); if (it) { pickItem(it); e.preventDefault(); } else { const n = nearNPC(); if (n) { talkTo(n); e.preventDefault(); } } }
+  if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / SC + camX, (e.clientY - r.top) / SC]; }
+cv.addEventListener('click', e => {
+  if (state === 'dialogue') { advance(); return; }
+  if (state !== 'play') return;
+  initAudio();
+  const [wx, wy] = toWorld(e);
+  if (DIVE.on) { if (state === 'play') target = { x: wx, y: wy }; return; }
+  if (chapter === 5 && nearSpot()) { spot.act(); return; }
+  if ((chapter === 4 || (chapter === 6 && C6.phase === 'check')) && C4.goggles) for (const id in CRE) {
+    const a = actors[id], s = CAST[id].s * depth(a.y), [ax, ay] = CRE[id].top, bx = a.x + a.f * ax * s, by = a.y + (ay + 30) * s;
+    if (Math.hypot(wx - bx, wy - by) < 48 * s) { if (nearNPC() === id) talkTo(id); else target = { x: a.x - (a.x > actors.pip.x ? 135 : -135), y: a.y, then: id }; return; }
+  }
+  if (chapter !== 2) for (const id of NPC) {
+    if (actors[id].show === false) continue;
+    const a = actors[id], s = CAST[id].s * depth(a.y);
+    if (Math.abs(wx - a.x) < 80 * s && wy > a.y - 95 * s && wy < a.y + 14) {
+      if (nearNPC() === id) talkTo(id); else target = { x: a.x - (a.x > actors.pip.x ? 135 : -135), y: a.y, then: id };
+      return;
+    }
+  }
+  if (chapter === 3 && C3.hunt) for (const it of ITEMS) if (it.onMap && !it.got && Math.hypot(wx - it.x, wy - it.y) < 46) {
+    if (Math.hypot(actors.pip.x - it.x, actors.pip.y - it.y) < 130) pickItem(it); else target = { x: it.x - 50, y: clamp(it.y, 455, 600), item: it };
+    return;
+  }
+  if (wy > 440) { const ty = clamp(wy, 455, 600); target = { x: clamp(wx, Math.max(shoreX(ty) + 55, camLock !== null ? camLock + 60 : 0), camLock !== null ? camLock + W - 60 : pipMaxX()), y: Math.max(ty, bankY(wx) + 48) }; }
+});
+bub.addEventListener('click', e => { e.stopPropagation(); advance(); });
+// keep the speech bubble above whoever is talking
+function placeBubble() {
+  if (!cur || cur.choices || bub.style.display === 'none') return;
+  const id = cur.w === 'think' ? 'pip' : cur.w;
+  let sx, sy;
+  if (id === 'kid') { sx = kid.sx - camX; sy = kid.sy - 258 * kid.k - 14; }
+  else if (id === 'v1' || id === 'v2') { const v = C7.vis[id === 'v1' ? 0 : 1]; sx = v.sx - camX; sy = v.sy - 258 * v.k - 14; }
+  else if (SP[id] && SP[id].host) { const hid = SP[id].host, a = actors[hid], def = CAST[hid], k = depth(a.y), [ax, ay] = CRE[hid].top; sx = a.x - camX + a.f * ax * k * def.s; sy = a.y - camY + ay * k * def.s - 18; }
+  else if (DIVE.on && (id === 'pip' || id === 'fish')) { const o = id === 'pip' ? DIVE.p : DIVE.f; sx = o.x - DIVE.cam; sy = o.y - (id === 'pip' ? 110 : 40); }
+  else {
+    const a = actors[id], def = CAST[id], k = depth(a.y), head = HEADH[def.shape] * k * def.s + (id === 'fish' ? a.up * 20 : 0) - (id === 'frog' ? a.hopY : 0);
+    sx = a.x - camX; sy = a.y - camY - head - 22 + (id === 'reed' && a.hop > 0 ? -Math.sin((1 - a.hop) * Math.PI) * 34 : 0);
+  }
+  const bw = bub.offsetWidth, bh = bub.offsetHeight;
+  const left = clamp(sx, bw / 2 + 12, W - bw / 2 - 12), top = Math.max(bh + 80, sy - (cur.w === 'think' ? 18 : 0));
+  bub.style.left = left + 'px'; bub.style.top = top + 'px';
+  const tl = clamp(sx - (left - bw / 2), 26, bw - 26);
+  bub.querySelector('.tail').style.left = tl + 'px'; bub.querySelector('.dots').style.left = tl + 'px';
+}
+
+// menu
+const menu = $('menu'); let prevState = 'play';
+function toggleMenu() {
+  if (state === 'menu') { menu.style.display = 'none'; state = prevState; return; }
+  if (!['play', 'dialogue', 'pan', 'cut'].includes(state)) return;
+  prevState = state; state = 'menu'; menu.style.display = 'flex'; $('resume').focus();
+}
+$('menuBtn').onclick = toggleMenu; $('resume').onclick = toggleMenu;
+function setTog(el, on) { el.setAttribute('aria-pressed', on); el.textContent = on ? 'On' : 'Off'; }
+$('tMusic').onclick = () => { musicOn = !musicOn; setTog($('tMusic'), musicOn); if (musicG) musicG.gain.linearRampToValueAtTime(musicOn ? .55 : 0, AC.currentTime + .3); try { localStorage.setItem('dftd-music', musicOn ? '1' : '0'); } catch (e) {} };
+$('tSfx').onclick = () => { sfxOn = !sfxOn; setTog($('tSfx'), sfxOn); if (sfxG) sfxG.gain.value = sfxOn ? .5 : 0; try { localStorage.setItem('dftd-sfx', sfxOn ? '1' : '0'); } catch (e) {} };
+try { if (localStorage.getItem('dftd-music') === '0') { musicOn = false; setTog($('tMusic'), false); } if (localStorage.getItem('dftd-sfx') === '0') { sfxOn = false; setTog($('tSfx'), false); } } catch (e) {}
+$('play').onclick = startChapter;
+$('again').onclick = () => chapter === 7 ? chapter7() : chapter === 6 ? chapter6() : chapter === 5 ? chapter5() : chapter === 4 ? chapter4() : chapter === 3 ? chapter3() : chapter === 2 ? chapter2() : startChapter();
+$('cont').onclick = () => chapter === 1 ? chapter2() : chapter === 2 ? chapter3() : chapter === 3 ? chapter4() : chapter === 4 ? chapter5() : chapter === 5 ? chapter6() : chapter7();
+$('ch3').onclick = () => chapter3();
+$('ch2').onclick = () => chapter2();
+$('ch4').onclick = () => chapter4();
+$('ch5').onclick = () => chapter5();
+$('ch6').onclick = () => chapter6();
+$('ch7').onclick = () => chapter7();
+$('credBack').onclick = () => location.reload();
+
+// ---------- update ----------
+const depth = y => .86 + (y - 455) / 145 * .24;
+function nearNPC() {
+  const p = actors.pip; let best = null, bd = 1e9;
+  for (const id of NPC) { if (actors[id].show === false) continue; const a = actors[id], d = Math.abs(a.x - p.x) + Math.abs(a.y - p.y) * 1.5; if (Math.abs(a.x - p.x) < (id === 'turtle' ? 250 : 175) && Math.abs(a.y - p.y) < 80 && d < bd) { bd = d; best = id; } }
+  return best;
+}
+function update(dt) {
+  t += dt;
+  for (let i = timers.length - 1; i >= 0; i--) if (timers[i].at <= t) { const r = timers[i].r; timers.splice(i, 1); r(); }
+  for (const id in actors) {
+    const a = actors[id]; if (!a.tx && a.tx !== 0) continue;
+    const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
+    if (d < 6) { a.tx = undefined; a.moving = false; const r = a.done; a.done = null; r && r(); continue; }
+    const sp = (a.spd || 150) * dt; a.x += dx / d * Math.min(sp, d); a.y += dy / d * Math.min(sp, d) * .8; a.moving = true;
+    if (Math.abs(dx) > 4 && !a.keep) a.f = dx > 0 ? 1 : -1;
+  }
+  updKid(dt); updThrown(dt); for (const id of ['pip', 'bo']) if (actors[id].hopY > 0) actors[id].hopY = Math.max(0, actors[id].hopY - dt * 3.4);
+  updDrops(dt); updNight(dt); if (chapter >= 3) updCh3(dt); if (chapter === 5) updCh5(dt); if (chapter === 7) updCh7(dt);
+  gog = clamp(gog + (C4.goggles ? dt : -dt) * 4, 0, 1);
+  if (state === 'pan') {
+    tPan += dt; const k = clamp(tPan / 6, 0, 1); camY = lerp(-SKY_TOP, 0, ease(k));
+    if (k >= 1) afterPan();
+  }
+  if (state === 'dialogue') typeTick(dt);
+  if (DIVE.on) { updDive(dt); return; }
+  const p = actors.pip;
+  let vx = 0, vy = 0;
+  if (state === 'play') {
+    if (keys['a'] || keys['arrowleft']) vx -= 1;
+    if (keys['d'] || keys['arrowright']) vx += 1;
+    if (keys['w'] || keys['arrowup']) vy -= 1;
+    if (keys['s'] || keys['arrowdown']) vy += 1;
+    if (vx || vy) target = null;
+    if (target) {
+      const dx = target.x - p.x, dy = target.y - p.y, d = Math.hypot(dx, dy);
+      if (target.item && Math.hypot(target.item.x - p.x, target.item.y - p.y) < 130) { const it = target.item; target = null; pickItem(it); }
+      else if (target.then && nearNPC() === target.then && d < 60) { const then = target.then; target = null; talkTo(then); }
+      else if (d < 8) { const then = target.then; target = null; if (then && nearNPC() === then) talkTo(then); }
+      else { vx = dx / d; vy = dy / d * .7; }
+    }
+  }
+  if (p.tx === undefined) p.moving = !!(vx || vy);
+  const lo = Math.max(shoreX(p.y) + 55, camLock !== null ? camLock + 60 : 0), hi = camLock !== null ? camLock + W - 60 : pipMaxX();
+  p.x = clamp(p.x + vx * 230 * dt, lo, hi); p.y = clamp(p.y + vy * 130 * dt, Math.max(455, bankY(p.x) + 48), 600);
+  if (vx) p.f = vx > 0 ? 1 : -1;
+  if (leaf && leaf.st === 'float' && Math.hypot(leaf.x - p.x, leaf.y - p.y) < 60) { leaf.st = 'held'; blip(SP.pip); objEl.textContent = `Bring the leaf back to ${kid.def.name}`; }
+  if (leaf && leaf.st === 'held' && p.x - shoreX(p.y) < 150 && Math.abs(p.y - kid.sy) < 110) { leaf.st = 'back'; const r = leaf.done; leaf = null; splash(.04); r && r(); }
+  // Uncle Reed keeps trying to climb the bank
+  const r = actors.reed;
+  if (chapter !== 3 && (state !== 'dialogue' || (cur?.w !== 'reed' && cur?.w !== 'dough'))) {
+    r.hopT -= dt;
+    if (r.hopT <= 0 && r.hop <= 0) { r.hop = 1; r.hopT = 3.5 + Math.random() * 2; }
+  }
+  if (r.hop > 0) { r.hop -= dt / .9; if (r.hop <= 0) { r.hop = 0; if (Math.abs(r.x - camX - 640) < 700) splash(.08); } }
+  if (camLock !== null) camX = lerp(camX, camLock, 1 - Math.pow(.02, dt));
+  else if (state !== 'pan') camX = lerp(camX, clamp(p.x - 640, 0, WW - W), 1 - Math.pow(.02, dt));
+}
+
+// ---------- draw ----------
+function drawDuck(id) {
+  const zz = sleepers.includes(id) && SLEEP[id], a = actors[id], sp = id === 'bo' && chapter >= 7 ? SPR.bo4 : id === 'bo' && chapter >= 6 ? SPR.bo3 : id === 'bo' && chapter >= 4 ? SPR.bo2 : zz ? SLEEP[id] : eagerOn && EAGER[id] ? EAGER[id] : SPR[id], def = CAST[id];
+  const k = depth(a.y), bob = zz ? Math.sin(t * .9 + a.ph) * 1.6 : Math.sin(t * 2.1 + a.ph) * 2.2;
+  let hopY = 0, hopX = 0;
+  if (id === 'reed' && a.hop > 0) { const u = 1 - a.hop; hopY = -Math.sin(u * Math.PI) * (chapter >= 6 ? 56 : 34); hopX = Math.sin(u * Math.PI) * 18; }
+  if (id !== 'reed' && a.hopY > 0) hopY = -Math.sin((1 - a.hopY) * Math.PI) * 26;
+  const sx = a.x - camX + hopX, sy = a.y - camY + bob + hopY;
+  a.vis = false; if (sx < -200 || sx > W + 200) return;
+  g.save();
+  g.beginPath(); g.rect(sx - 260, sy - 260, 520, 260 + 5 * k - hopY); g.clip();
+  g.translate(sx, sy); g.scale(a.f * k, k);
+  const tilt = a.moving ? Math.sin(t * 9) * .03 : Math.sin(t * 1.3 + a.ph) * .02; g.rotate(tilt);
+  g.drawImage(sp.cvs, -sp.ox, -sp.oy);
+  if (id === 'pip' && C4.has && chapter >= 4) drawPipGoggles(def.s);
+  g.restore();
+  Object.assign(a, { vis: true, vx: sx, vy: sy, vk: k, vt: tilt });
+  // water at the waterline
+  const wy = a.y - camY + 4;
+  g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(143,164,166,.45)';
+  g.beginPath(); g.ellipse(sx + a.f * -8 * k * def.s, wy + 4, 74 * k * def.s * (def.shape === 'chick' ? .62 : 1), 7 * k, 0, 0, 7); g.fill(); g.restore();
+  g.save(); g.strokeStyle = 'rgba(63,82,72,.42)'; g.lineWidth = 2; g.lineCap = 'round';
+  const wl = (def.shape === 'chick' ? 52 : 88) * k * def.s, ph = t * (a.moving ? 6 : 2) + a.ph;
+  for (const side of [-1, 1]) { g.beginPath(); for (let i = 0; i <= 6; i++) { const x = sx + side * (wl * .55 + i * 6 + Math.sin(ph) * 3), y = wy + Math.sin(i * 1.6 + ph) * 1.4; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  g.restore();
+}
+function drawPrompt(id) {
+  const a = actors[id], k = depth(a.y), bp = breadWaiting(id);
+  let sx = a.x - camX, sy = a.y - camY - (HEADH[CAST[id].shape] + 16) * k * CAST[id].s - (CAST[id].angel ? 6 : 0) + Math.sin(t * 3) * 3;
+  if (bp) { const [ax, ay] = CRE[id].top; sx = a.x - camX + a.f * ax * k * CAST[id].s; sy = a.y - camY + ay * k * CAST[id].s - 10 + Math.sin(t * 3) * 3; }
+  g.save(); g.font = '24px "Patrick Hand"'; const label = bp ? 'E  Talk to the bread' : 'E  Talk', w = g.measureText(label).width + 26;
+  g.fillStyle = 'rgba(251,247,238,.95)'; g.strokeStyle = '#5a4637'; g.lineWidth = 2.5;
+  g.beginPath(); g.roundRect(sx - w / 2, sy - 34, w, 36, 12); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(sx - 7, sy + 2); g.lineTo(sx, sy + 10); g.lineTo(sx + 7, sy + 2); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(251,247,238,1)'; g.fillRect(sx - 6, sy - 2, 12, 4);
+  g.fillStyle = '#372a22'; g.textAlign = 'center'; g.fillText(label, sx, sy - 9); g.restore();
+}
+function layer(cvs, f, y = 0) { g.drawImage(cvs, -camX * f, y - camY); }
+function draw() {
+  g.save();
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'multiply';
+  g.drawImage(L.sky, 0, -SKY_TOP - camY);
+  layer(L.far, PAR.far); layer(L.bank, PAR.bank); layer(L.water, 1);
+  g.restore();
+  if (pondClean) { g.save(); g.globalCompositeOperation = 'screen'; g.fillStyle = 'rgba(110,140,142,.16)'; g.fillRect(0, 420 - camY, W, H); g.restore(); }
+  g.save(); g.globalAlpha = .55; layer(L.shine, 1); g.restore();
+  layer(L.land, 1);
+  g.drawImage(L.jut, 2200 - camX, -camY);
+  if (gog > .01) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(156,198,190,${.5 * gog})`; g.fillRect(0, 0, W, H); g.restore(); }
+  if (!pondClean) for (const b of breads) { const sx = b.x - camX, sy = b.y - camY + Math.sin(t * 1.4 + b.ph) * 1.5; if (sx > -60 && sx < W + 60) { g.drawImage(BSPR[b.i].cvs, sx - BSPR[b.i].ox, sy - BSPR[b.i].oy); if (gog > .01) { g.save(); g.globalAlpha = gog; face(sx, sy - 2, b.r * .55, 'meh', false, b.ph); g.restore(); } } }
+  for (const f of food) { const sp = f.kind === 'pea' ? PEA : FSPR, sx = f.x - camX, sy = f.y - camY + Math.sin(t * 1.6 + f.ph) * 1.5; g.drawImage(sp.cvs, sx - sp.ox, sy - sp.oy); }
+  if (leaf && leaf.st === 'float') drawLeaf(leaf.x - camX, leaf.y - camY + Math.sin(t * 2) * 2, 0);
+  if (chapter === 5 || chapter === 2) drawCh5Props();
+  if (chapter === 7) drawCh7Props();
+  if (kid.on) drawKid();
+  if (chapter >= 3) drawCh3Props();
+  g.drawImage(L.lilies, 4560 - camX, -camY);
+  const order = Object.keys(actors).filter(id => actors[id].show !== false).sort((a, b) => actors[a].y - actors[b].y);
+  for (const id of order) { id === 'frog' ? drawFrog() : id === 'fish' ? drawFish() : id === 'turtle' ? drawTurtle() : drawDuck(id); if (gog > .01 && chapter >= 4 && CRE[id]) drawCre(id); }
+  if (leaf && leaf.st === 'held') { const p = actors.pip, k = depth(p.y) * CAST.pip.s; drawLeaf(p.x - camX + p.f * 68 * k, p.y - camY - 62 * k + Math.sin(t * 2.1 + p.ph) * 2.2, p.f * .5); }
+  drawThrown(); if (chapter === 5) drawGogFly(); drawDrops();
+  g.drawImage(L.reedfg, 4040 - camX, -camY);
+  g.save(); g.globalCompositeOperation = 'multiply'; layer(L.fg, PAR.fg);
+  if (!grainPat) grainPat = g.createPattern(grain, 'repeat');
+  g.globalAlpha = .55; g.fillStyle = grainPat; g.fillRect(0, 0, W, H); g.restore();
+  if (gog > .01 && VIG) { g.save(); g.globalAlpha = gog; g.drawImage(VIG, 0, 0); g.restore(); }
+  drawNight(); if (chapter === 7) drawSignZoom();
+  if (dusk > .001) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(236,166,118,${dusk * .55})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(52,36,58,${dusk * .2})`; g.fillRect(0, 0, W, H); g.restore(); }
+  if (state === 'play' && chapter === 5 && nearSpot()) drawLabel(spot.px - camX, spot.py - camY + Math.sin(t * 3) * 3, spot.label);
+  if (state === 'play' && chapter !== 2 && !raceOn) { const it = nearItem(); if (it) drawItemPrompt(it); else { const n = nearNPC(); if (n) drawPrompt(n); } }
+  if (state === 'dialogue') placeBubble();
+  drawMunch();
+}
+
+// ---------- chapter 2: feeding time ----------
+let chapter = 1, camLock = null, FSPR = null, LEAF = null, leaf = null;
+const timers = [], food = [], thrown = [], munches = [];
+const sleep = s => new Promise(r => timers.push({ at: t + s, r }));
+const HOME = { pip: [1400, 525, 1], bo: [1555, 505, -1], mum: [880, 492, 1], mallory: [1120, 548, -1], reed: [2210, 470, 1], gus: [1880, 568, -1] };
+function placeCh1() {
+  for (const id in HOME) { const [x, y, f] = HOME[id]; Object.assign(actors[id], { x, y, f, tx: undefined, done: null, moving: false }); }
+  for (const id of ['goose', 'frog', 'fish', 'turtle', 'dot', 'pebble', 'sprout']) actors[id].show = false;
+  if (typeof C7 !== 'undefined') { C7.vis = []; C7.sign = null; C7.zoom = C7.zoomTo = 0; C7.train = []; C7.mode = null; C7.peaPatch = null; }
+  C4.goggles = false; C4.has = false; gog = 0; updGogBtn(); pondClean = false; C5.cs = {}; C5.ct = {}; C5.box = null; C5.bagDown = null; spot = null; night = nightTo = 0; panT = -1; drops.length = 0;
+  NPC = ['bo', 'mum', 'mallory', 'reed', 'gus']; sleepers = []; dusk = duskRate = duskCap = 0; raceOn = false;
+}
+function swimTo(id, x, y, spd = 150, keepFace = false) { const a = actors[id]; return new Promise(r => { a.tx = x; a.ty = clamp(y, 455, 600); a.spd = spd; a.keep = keepFace; a.done = r; }); }
+
+const KIDS = [
+  { name: 'Amara', g: 'f', skin: '#5c3a26', hair: '#1a110c', style: 'puffs', outfit: 'dress', top: '#f2c14e', bottom: '#f2c14e', cheek: '#b8624c' },
+  { name: 'Arjun', g: 'm', skin: '#a9744d', hair: '#120d0b', style: 'side', outfit: 'tee', top: '#6fb36a', bottom: '#3f5f8f', cheek: '#c9765e' },
+  { name: 'Jaden', g: 'm', skin: '#c3905f', hair: '#3b2616', style: 'curls', outfit: 'hoodie', top: '#d9574a', bottom: '#46618e', cheek: '#d9836c' },
+  { name: 'Leila', g: 'f', skin: '#d4a67c', hair: '#3a2418', style: 'ponytail', outfit: 'skirt', top: '#f29bb3', bottom: '#4fa7a0', cheek: '#e08a80' },
+  { name: 'Mei', g: 'f', skin: '#ecc8a4', hair: '#141018', style: 'bob', outfit: 'overalls', top: '#ffffff', bottom: '#7fb3df', cheek: '#ee9a90' },
+  { name: 'Finn', g: 'm', skin: '#f3d3bc', hair: '#c8642e', style: 'short', outfit: 'stripes', top: '#f0974a', bottom: '#34466e', cheek: '#f19d98' }];
+const kid = { on: false, sx: -100, sy: 612, k: .95, def: null, spr: null, arm: 0, armT: 0, bag: true, walkTo: null, done: null, walking: false };
+
+function kidSprite(K) {
+  const cw = 220, ch = 300, c0 = mk(cw, ch), c = c0.getContext('2d'), ox = cw / 2, oy = ch - 16;
+  c.translate(ox, oy);
+  const P = pts => pts.map(([x, y]) => [x, y]);
+  const E = (x, y, rx, ry, n = 16) => ell(x, y, rx, ry, n);
+  const paint = (poly, col, a = .5) => { c.save(); path(c, poly); c.clip(); c.fillStyle = PAPER; c.fillRect(-ox, -oy, cw, ch); wash(c, poly, col, { layers: 6, alpha: .24, v: .02, bv: 0, edge: .4 }); c.restore(); if (a) ink(c, poly, 2, a); };
+  const s = K.style, hairBack = { fro: 1, bob: 1, ponytail: 1 };
+  if (s === 'bob') paint(chaikin([[-48, -236], [48, -236], [50, -166], [-50, -166]], 2), K.hair, .45);
+  if (s === 'ponytail') paint(chaikin([[26, -236], [62, -226], [76, -196], [70, -160], [58, -150], [60, -186], [44, -214]], 2), K.hair, .45);
+  const legCol = ['hoodie', 'overalls'].includes(K.outfit) ? K.bottom : K.skin;
+  paint([[-22, -78], [-6, -78], [-6, -6], [-22, -6]], legCol, .45); paint([[6, -78], [22, -78], [22, -6], [6, -6]], legCol, .45);
+  for (const x of [-15, 15]) paint(E(x, -4, 14, 7, 12), '#3d2d26', .4);
+  if (K.outfit === 'dress') paint(chaikin([[-26, -152], [26, -152], [30, -130], [50, -66], [-50, -66], [-30, -130]], 1), K.top);
+  else if (K.outfit === 'skirt') { paint(chaikin([[-26, -104], [26, -104], [44, -68], [-44, -68]], 2), K.bottom); paint(chaikin([[-30, -152], [30, -152], [30, -100], [-30, -100]], 2), K.top); }
+  else if (K.outfit === 'overalls') { paint(chaikin([[-30, -152], [30, -152], [32, -100], [-32, -100]], 2), K.top); paint(chaikin([[-30, -126], [30, -126], [32, -76], [-32, -76]], 1), K.bottom); for (const x of [-20, 20]) paint([[x - 5, -152], [x + 5, -152], [x + 5, -124], [x - 5, -124]], K.bottom, .35); }
+  else {
+    paint(chaikin([[-26, -100], [26, -100], [28, -70], [-28, -70]], 1), K.bottom); paint(chaikin([[-31, -152], [31, -152], [33, -96], [-33, -96]], 2), K.top);
+    if (K.outfit === 'stripes') for (const y of [-138, -122, -106]) { c.fillStyle = 'rgba(255,244,224,.8)'; path(c, [[-31, y], [31, y], [32, y + 6], [-32, y + 6]]); c.fill(); }
+    if (K.outfit === 'hoodie') { ink(c, [[-10, -150], [0, -138], [10, -150]], 2, .5, false); ink(c, [[-18, -112], [18, -112]], 2, .35, false); }
+  }
+  paint([[-8, -162], [8, -162], [8, -148], [-8, -148]], K.skin, 0);
+  for (const f of [-1, 1]) paint(E(f * 38, -194, 7, 9, 10), K.skin, .4);
+  if (s === 'fro') paint(E(0, -214, 62, 56, 22), K.hair, .45);
+  paint(E(0, -196, 38, 42, 22), K.skin, .5);
+  for (const f of [-1, 1]) {
+    c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .45; c.fillStyle = K.cheek; c.beginPath(); c.ellipse(f * 21, -180, 7, 4, 0, 0, 7); c.fill(); c.restore();
+    c.fillStyle = '#1d1410'; c.beginPath(); c.arc(f * 13, -192, 4.2, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(f * 13 + 1.5, -194, 1.4, 0, 7); c.fill();
+  }
+  ink(c, [[-9, -176], [-4, -172], [4, -172], [9, -176]], 2, .7, false, '58,31,24');
+  if (s === 'puffs') { for (const f of [-1, 1]) paint(E(f * 36, -238, 22, 21, 18), K.hair, .45); paint(chaikin([[-40, -200], [-36, -230], [-16, -240], [16, -240], [36, -230], [40, -200], [30, -214], [0, -222], [-30, -214]], 2), K.hair, .45); }
+  if (s === 'side') { paint(chaikin([[-42, -186], [-41, -228], [-20, -246], [14, -248], [36, -236], [42, -212], [42, -186], [36, -196], [30, -214], [16, -220], [-4, -214], [-22, -200], [-34, -192]], 2), K.hair, .45); ink(c, [[10, -246], [22, -224], [26, -216]], 2, .5, false, '58,48,48'); }
+  if (s === 'curls') { paint(chaikin([[-40, -200], [-38, -232], [-16, -244], [16, -244], [38, -232], [40, -200], [30, -214], [0, -222], [-30, -214]], 2), K.hair, .35); for (let i = 0; i < 13; i++) { const a = Math.PI * (.98 + 1.04 * i / 12); paint(E(42 * Math.cos(a), -210 + 38 * Math.sin(a), 11, 10, 12), K.hair, .35); } }
+  if (s === 'fro') paint(chaikin([[-38, -206], [-32, -234], [0, -246], [32, -234], [38, -206], [26, -222], [0, -228], [-26, -222]], 2), K.hair, 0);
+  if (s === 'bob') paint(chaikin([[-42, -190], [-40, -230], [-16, -244], [16, -244], [40, -230], [42, -190], [34, -206], [30, -212], [-30, -212], [-34, -206]], 2), K.hair, .45);
+  if (s === 'ponytail') { paint(chaikin([[-40, -198], [-36, -232], [-14, -244], [16, -244], [38, -232], [40, -204], [28, -218], [-2, -224], [-26, -216]], 2), K.hair, .45); paint(E(46, -222, 6, 6, 10), '#f29bb3', .4); }
+  if (s === 'short') paint(chaikin([[-39, -204], [-36, -232], [-12, -244], [6, -250], [14, -242], [36, -232], [39, -206], [28, -220], [0, -226], [-28, -218]], 2), K.hair, .45);
+  // sleeves
+  for (const f of [-1, 1]) { const sl = chaikin([[f * 30, -150], [f * 43, -142], [f * 45, -122], [f * 33, -120]], 1); paint(sl, K.outfit === 'overalls' ? '#ffffff' : K.top, .45); }
+  return { cvs: c0, ox, oy };
+}
+function leafSprite() {
+  const c0 = mk(70, 50), c = c0.getContext('2d'); c.translate(35, 25);
+  const p = [[-26, 0], [-12, -12], [8, -12], [26, 0], [8, 12], [-12, 12]];
+  c.save(); path(c, chaikin(p, 2)); c.clip(); c.fillStyle = PAPER; c.fillRect(-35, -25, 70, 50); wash(c, chaikin(p, 2), '#7fb04f', { layers: 6, alpha: .25, v: .05, bv: 0, edge: .6 }); c.restore();
+  ink(c, chaikin(p, 2), 1.6, .55); ink(c, [[-26, 0], [24, 0]], 1.2, .45, false); return { cvs: c0, ox: 35, oy: 25 };
+}
+function drawLeaf(x, y, r) { g.save(); g.translate(x, y); g.rotate(r); g.drawImage(LEAF.cvs, -LEAF.ox, -LEAF.oy); g.restore(); }
+function hand(side) { // where the kid's hand is, in world space
+  const k = kid.k, up = side > 0 ? kid.arm : 0;
+  return [kid.sx + (side * 44 + up * (side * 4)) * k, kid.sy + lerp(-92, -222, up) * k];
+}
+function drawKidAt(c, K, spr, x, y, k, o = {}) {
+  const arm = o.arm || 0;
+  c.save(); c.translate(x, y); if (o.sway) c.rotate(o.sway); c.scale(k, k);
+  for (const side of [-1, 1]) {
+    if (side < 0 && o.eye) continue;
+    const up = side > 0 ? arm : 0, hx = side * 44 + up * side * 4, hy = lerp(-92, -222, up);
+    c.lineCap = 'round';
+    c.strokeStyle = 'rgba(59,47,42,.55)'; c.lineWidth = 15; c.beginPath(); c.moveTo(side * 36, -134); c.lineTo(hx, hy); c.stroke();
+    c.strokeStyle = K.skin; c.lineWidth = 11; c.beginPath(); c.moveTo(side * 36, -134); c.lineTo(hx, hy); c.stroke();
+    c.fillStyle = K.skin; c.beginPath(); c.arc(hx, hy, 8, 0, 7); c.fill(); c.strokeStyle = 'rgba(59,47,42,.5)'; c.lineWidth = 2; c.stroke();
+  }
+  c.drawImage(spr.cvs, -spr.ox, -spr.oy);
+  if (o.bag) { // paper bag of bread in the left hand
+    c.fillStyle = '#e2c79a'; c.strokeStyle = 'rgba(59,47,42,.6)'; c.lineWidth = 2;
+    c.beginPath(); c.roundRect(-66, -100, 34, 42, 4); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-66, -90); c.lineTo(-32, -90); c.stroke();
+    c.fillStyle = '#d9b26e'; c.beginPath(); c.ellipse(-49, -102, 12, 6, 0, Math.PI, 0); c.fill();
+  }
+  if (o.leaf) { c.save(); c.translate(52, -222); c.drawImage(LEAF.cvs, -LEAF.ox, -LEAF.oy); c.restore(); }
+  if (o.net) { c.lineCap = 'round'; c.strokeStyle = '#7a5a3c'; c.lineWidth = 5; c.beginPath(); c.moveTo(40, -88); c.lineTo(112, -206); c.stroke();
+    c.save(); c.translate(124, -222); c.rotate(-.5); c.strokeStyle = 'rgba(59,47,42,.75)'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, 24, 15, 0, 0, 7); c.stroke();
+    c.lineWidth = 1; c.strokeStyle = 'rgba(59,47,42,.4)'; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * 9, -13); c.lineTo(i * 6, 20); c.stroke(); } c.beginPath(); c.ellipse(0, 6, 16, 14, 0, 0, Math.PI); c.stroke(); c.restore(); }
+  if (o.box) drawLunchbox(c, 44 + arm * 4, lerp(-66, -196, arm), .8, false, 0);
+  if (o.eye) { // holding the duck goggles up to both eyes
+    drawTinyGoggles(c, 0, -192, 1.65);
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(59,47,42,.55)'; c.lineWidth = 15; c.beginPath(); c.moveTo(-36, -134); c.lineTo(-26, -176); c.stroke();
+    c.strokeStyle = K.skin; c.lineWidth = 11; c.stroke();
+    c.fillStyle = K.skin; c.beginPath(); c.arc(-26, -178, 8, 0, 7); c.fill(); c.strokeStyle = 'rgba(59,47,42,.5)'; c.lineWidth = 2; c.stroke();
+  }
+  c.restore();
+}
+function drawKid() {
+  const bob = kid.walking ? -Math.abs(Math.sin(t * 9)) * 4 : 0, sw = kid.walking ? Math.sin(t * 9) * .03 : 0;
+  drawKidAt(g, kid.def, kid.spr, kid.sx - camX, kid.sy - camY + bob, kid.k, { arm: kid.arm, sway: sw, bag: kid.bag, leaf: kid.leafInHand, box: kid.box, eye: kid.eye, net: kid.net });
+}
+function updKid(dt) {
+  if (!kid.on) return;
+  if (kid.walkTo !== null) {
+    const d = kid.walkTo - kid.sx, st = 120 * dt;
+    if (Math.abs(d) <= st) { kid.sx = kid.walkTo; kid.walkTo = null; kid.walking = false; const r = kid.done; kid.done = null; r && r(); }
+    else { kid.sx += Math.sign(d) * st; kid.walking = true; }
+  }
+  if (kid.armT > 0) { kid.armT -= dt; kid.arm = Math.sin(clamp(1 - kid.armT / .55, 0, 1) * Math.PI); } else kid.arm = 0;
+}
+const kidWalk = x => new Promise(r => { kid.walkTo = x; kid.done = r; });
+function toss(tx, ty, kind) { // tx, ty in world space
+  kid.armT = .55; if (kind === 'leaf') kid.leafInHand = true;
+  return new Promise(r => timers.push({ at: t + .3, r: () => {
+    kid.leafInHand = false;
+    const [hx, hy] = hand(1);
+    thrown.push({ kind, x0: hx, y0: hy, x1: tx, y1: ty, u: 0, dur: .85, r });
+  } }));
+}
+function updThrown(dt) {
+  for (let i = thrown.length - 1; i >= 0; i--) {
+    const o = thrown[i]; o.u += dt / o.dur;
+    if (o.u >= 1) {
+      thrown.splice(i, 1); splash(.05);
+      if (o.kind !== 'leaf') { const f = { x: o.x1, y: o.y1, ph: Math.random() * 6, kind: o.kind }; food.push(f); o.r(f); }
+      else { leaf = { x: o.x1, y: o.y1, st: 'float', done: null }; o.r(leaf); }
+    }
+  }
+  for (let i = munches.length - 1; i >= 0; i--) { munches[i].life -= dt; if (munches[i].life <= 0) munches.splice(i, 1); }
+}
+function drawThrown() {
+  for (const o of thrown) {
+    const u = o.u, x = lerp(o.x0, o.x1, u) - camX, y = lerp(o.y0, o.y1, u) - Math.sin(u * Math.PI) * 140 - camY;
+    if (o.kind === 'bread') g.drawImage(FSPR.cvs, x - FSPR.ox, y - FSPR.oy); else if (o.kind === 'pea') g.drawImage(PEA.cvs, x - PEA.ox, y - PEA.oy); else drawLeaf(x, y, u * 6);
+  }
+}
+function drawMunch() {
+  g.save(); g.font = '26px "Patrick Hand"'; g.textAlign = 'center';
+  for (const m of munches) { const a = Math.min(1, m.life * 2); g.fillStyle = `rgba(55,42,34,${a})`; if (m.big) { g.save(); g.font = 'bold 40px "Patrick Hand"'; g.fillText(m.txt, m.x - camX, m.y - camY - (1 - m.life) * 30); g.restore(); } else g.fillText(m.txt, m.x - camX, m.y - camY - (1 - m.life) * 30); }
+  g.restore();
+}
+async function eat(id, f) {
+  const a = actors[id];
+  await swimTo(id, f.x - (f.x > a.x ? 46 : -46) * CAST[id].s, f.y, 170);
+  actors[id].f = f.x > actors[id].x ? 1 : -1;
+  const i = food.indexOf(f); if (i >= 0) food.splice(i, 1);
+  munches.push({ x: a.x + a.f * 40, y: a.y - 90, txt: f.kind === 'pea' ? 'nom nom' : 'munch', life: 1.1 });
+}
+
+const SEL = $('sel');
+function pickKid() {
+  return new Promise(res => {
+    const box = $('kids');
+    if (!box.children.length) KIDS.forEach((K, i) => {
+      const b = document.createElement('button'); b.className = 'kid';
+      const sp = kidSprite(K), port = mk(190, 250), pc = port.getContext('2d');
+      drawKidAt(pc, K, sp, 95, 242, .82);
+      const img = new Image(); img.alt = K.name; img.src = port.toDataURL(); b.append(img, K.name); b.dataset.i = i; box.append(b);
+    });
+    [...box.children].forEach(b => b.onclick = () => { SEL.style.display = 'none'; res(KIDS[+b.dataset.i]); });
+    SEL.style.display = 'flex'; box.children[0].focus();
+  });
+}
+async function caption(text, hold = 1.8) {
+  const c = $('cap'); c.textContent = text; c.style.opacity = 1; c.style.display = 'flex';
+  await sleep(hold); c.style.opacity = 0; await sleep(1); c.style.display = 'none';
+}
+function kidLine(t) { return { w: 'kid', t }; }
+
+async function chapter2() {
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  chapter = 2; state = 'cut'; eagerOn = false;
+  for (const id of ['title', 'end']) $(id).style.display = 'none';
+  $('fade').style.opacity = 0; objEl.style.display = 'none'; $('menuBtn').style.display = 'block';
+  timers.length = 0; food.length = 0; thrown.length = 0; munches.length = 0; leaf = null; target = null;
+  placeCh1(); invEl.style.display = 'none';
+  Object.assign(actors.pip, { x: 1180, y: 578, f: -1 });
+  Object.assign(actors.bo, { x: 1320, y: 530, f: -1 }); Object.assign(actors.mum, { x: 1470, y: 498, f: -1 });
+  Object.assign(actors.mallory, { x: 1400, y: 590, f: -1 }); Object.assign(actors.gus, { x: 980, y: 492, f: 1 });
+  camLock = 260; camX = 260; camY = 0; kid.on = false;
+  await caption('Later that afternoon…');
+  const K = await pickKid();
+  setKid(K); kid.on = true; kid.sx = -110; kid.bag = true; kid.box = true; kid.eye = false; kid.arm = 0;
+  await kidWalk(520); kid.box = false; C5.box = { x: 600, y: 606, open: false, peas: 0 };
+  eagerOn = true;
+  await say([{ w: 'mum', t: 'Oh! A human!' }, kidLine('Hiiii, duckies! Look what I got!'), kidLine('BREAD!')]);
+  const swims = [swimTo('mum', 790, 512, 120), swimTo('bo', 745, 566, 120), swimTo('mallory', 930, 586, 110), swimTo('gus', 880, 470, 90)];
+  await say([{ w: 'mallory', t: "Not hungry for pondweed. But I'll never say no to bread." }, { w: 'bo', t: 'Food! Food!' }]);
+  await Promise.all(swims);
+  const eaters = ['mum', 'bo', 'mallory', 'gus', 'bo'];
+  for (let i = 0; i < 5; i++) {
+    const id = eaters[i], a = actors[id], y = clamp(a.y + 8, 460, 600);
+    const f = await toss(Math.max(shoreX(y) + 40, a.x - 70 + (Math.random() - .5) * 20), y, 'bread');
+    eat(id, f); await sleep(.45);
+  }
+  await sleep(1.2);
+  await say([{ w: 'think', t: 'Bread. Again. Soggy, mushy bread.' }]);
+  await say([kidLine('Hey, little yellow guy! You want some too?'), kidLine('Here you go!')]);
+  const p = actors.pip;
+  const pf = await toss(p.x - 95, p.y - 6, 'bread');
+  await sleep(.5);
+  await say([{ ask: 'What do you do?', choices: [
+    { t: 'Turn away', act: () => { p.f = 1; }, r: [kidLine('Hey! Did you just turn your back on me?!')] },
+    { t: 'Paddle backwards', act: () => { swimTo('pip', p.x + 110, p.y, 90, true); }, r: [kidLine("Whoa! It's just bread, silly! It doesn't bite!")] },
+    { t: 'Quack', act: () => { quack(); munches.push({ x: p.x - 20, y: p.y - 95, txt: 'Quack!', life: 1.1 }); }, r: [kidLine("Is that a yes or a no? I don't speak duck!")] }] }]);
+  eat('bo', pf); await sleep(1.4);
+  await say([{ w: 'bo', t: 'More for me.' }]);
+  await say([kidLine("Ohhh, you're a picky eater! Just like me!"), kidLine('My mum makes me eat peas at dinner. Peas are sooo gross. Yuck!'), kidLine('Ooh! Wanna play fetch? Like a doggy!'), kidLine('Go get the leaf!')]);
+  kid.bag = false; eagerOn = false;
+  // the other ducks drift off so the water is clear for fetch
+  swimTo('mum', 1420, 470, 90); swimTo('mallory', 1480, 590, 90); swimTo('bo', 1250, 470, 90); swimTo('gus', 1060, 468, 80);
+  state = 'play'; resume = 'play';
+  const praise = ['Yay! Good duckie!', "Whoa, you're faster than my cousin's dog!", "You're the best fetcher in the WHOLE park!"];
+  objEl.style.display = 'block';
+  for (let r = 0; r < 3; r++) {
+    objEl.textContent = `Fetch the leaf for ${K.name}   ${r} / 3`;
+    const lx = actors.pip.x < 1100 ? 1200 + Math.random() * 260 : 820 + Math.random() * 160;
+    const lf = await toss(lx, 520 + Math.random() * 75, 'leaf');
+    await new Promise(res => { lf.done = res; });
+    objEl.textContent = `Fetch the leaf for ${K.name}   ${r + 1} / 3`;
+    await say([kidLine(praise[r])]);
+    state = 'play';
+  }
+  objEl.style.display = 'none'; state = 'cut'; resume = 'cut';
+  await say([kidLine('Awww, I have to go home now.'), kidLine("Bye, picky duck! I'll come back tomorrow. Pinky promise!")]);
+  C5.box = null; kid.box = true;
+  kidWalk(-140);
+  await sleep(3);
+  await say([{ w: 'think', t: '...That was fun.' }, { w: 'think', t: 'At least the human wanted to play.' }]);
+  kid.on = false;
+  $('endH').textContent = 'End of Chapter 2'; $('endP').textContent = 'Next: that evening, up the pond.'; $('cont').style.display = '';
+  state = 'ending'; $('fade').style.opacity = 1; $('menuBtn').style.display = 'none'; camLock = null;
+  setTimeout(() => { $('end').style.display = 'flex'; }, 1300);
+}
+
+// ---------- chapter 3: up the pond ----------
+const HEADH = { chick: 82, adult: 92, goose: 128, frog: 50, fish: 22, turtle: 76 };
+let sleepers = [], dusk = 0, duskRate = 0, duskCap = 0, raceOn = false, raceT = 0, raceDone = null, zT = 0, ewT = 0, busy = null;
+let duskTarget = 0;
+const PADS = Array.from({ length: 10 }, (_, i) => [2930 + i * 64, i % 2 ? 548 : 512]);
+const FINISH = PADS[PADS.length - 1][0] - 6;
+const FROG_HOME = [2860, 530], FISH_HOME = [3330, 606], GOOSE_X = 3960;
+const C3 = { frogDone: false, hunt: false, got: 0, fishMet: false, open: false };
+const ITEMS = [
+  { id: 'seeds', name: 'seeds', label: 'Seeds', x: 2540, y: 474, onMap: true },
+  { id: 'pondweed', name: 'pondweed', label: 'Pondweed', onMap: false },
+  { id: 'snail', name: 'a water snail', label: 'Water snail', x: 3650, y: 472, onMap: true }];
+Object.assign(SP, {
+  frog:  { name: 'Frog', col: '#a9d08a', pitch: 920, wave: 'square' },
+  goose: { name: 'Goose', col: '#c9c3b8', pitch: 330, wave: 'sawtooth' },
+  fish:  { name: 'Fish', col: '#f3b183', pitch: 760, wave: 'sine' }
+});
+const fly = { x: 0, y: 0, gone: 0 }; let tongue = 0, tongueT = 3;
+function solid(c, p, col, inkA = .5, box = 400) { c.save(); path(c, p); c.clip(); c.fillStyle = PAPER; c.fillRect(-box, -box, box * 2, box * 2); wash(c, p, col, { layers: 8, alpha: .2, v: .03, bv: 0, edge: .5 }); c.restore(); if (inkA) ink(c, p, 2, inkA); }
+function frogSprite() {
+  const cv0 = mk(130, 100), c = cv0.getContext('2d'); c.translate(60, 80);
+  solid(c, ell(-16, -12, 17, 11, 14, -.2), '#6f9e4c');
+  solid(c, deform(ell(2, -24, 30, 19, 16, -.2), 1, .02), '#7fae5a');
+  solid(c, ell(8, -16, 16, 8, 12, -.1), '#d6e3a4', .3);
+  solid(c, ell(22, -36, 18, 13, 14), '#7fae5a');
+  solid(c, ell(22, -47, 9, 9, 12), '#7fae5a');
+  c.fillStyle = '#fbf7ee'; c.beginPath(); c.arc(24, -48, 5.5, 0, 7); c.fill();
+  c.fillStyle = '#1d1410'; c.beginPath(); c.arc(25.5, -48, 3, 0, 7); c.fill();
+  ink(c, [[38, -31], [28, -28], [18, -29]], 2, .6, false);
+  c.strokeStyle = 'rgba(59,47,42,.55)'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(18, -14); c.lineTo(24, -1); c.stroke();
+  c.strokeStyle = '#7fae5a'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(18, -14); c.lineTo(24, -1); c.stroke();
+  return { cvs: cv0, ox: 60, oy: 80 };
+}
+function fishSprite() {
+  const cv0 = mk(150, 80), c = cv0.getContext('2d'); c.translate(75, 40);
+  solid(c, [[-36, 0], [-62, -18], [-56, 0], [-62, 18]], '#e07c40');
+  solid(c, [[-4, -14], [10, -26], [18, -14]], '#e07c40', .45);
+  solid(c, deform(ell(0, 0, 42, 18, 18), 1, .02), '#ee8a4a');
+  c.fillStyle = '#fbf7ee'; c.beginPath(); c.arc(26, -4, 4.5, 0, 7); c.fill(); c.fillStyle = '#1d1410'; c.beginPath(); c.arc(27, -4, 2.6, 0, 7); c.fill();
+  ink(c, [[40, 4], [34, 6]], 2, .6, false);
+  return { cvs: cv0, ox: 75, oy: 40 };
+}
+function padSprite(r) {
+  const cv0 = mk(r * 2 + 40, r + 30), c = cv0.getContext('2d'); c.translate(r + 20, r * .5 + 15);
+  const p = ell(0, 0, r, r * .34, 20).filter((q, i) => i !== 4 && i !== 5); p.splice(4, 0, [0, 0]);
+  solid(c, p, '#6fa257', .4); return { cvs: cv0, ox: r + 20, oy: r * .5 + 15 };
+}
+function itemSprite(id) {
+  const cv0 = mk(90, 60), c = cv0.getContext('2d'); c.translate(45, 34);
+  if (id === 'seeds') for (let i = 0; i < 10; i++) solid(c, ell(-24 + (i % 5) * 11 + (i > 4 ? 5 : 0), -4 + (i > 4 ? 8 : 0), 5.5, 3.6, 8, i), '#8a6538', .6);
+  if (id === 'pondweed') for (let i = 0; i < 5; i++) { const pts = []; for (let k = 0; k <= 8; k++) pts.push([-30 + k * 7.5, -6 + i * 3 + Math.sin(k * 1.3 + i) * 3]); solid(c, [...pts, ...pts.slice().reverse().map(([x, y]) => [x, y + 3.5])], '#5f9a4c', .35); }
+  if (id === 'snail') { solid(c, ell(0, 4, 28, 8, 16), '#6fa257', .35); solid(c, [[-14, 2], [16, 2], [22, -2], [14, -6], [-10, -4]], '#c9b48a', .45); solid(c, ell(0, -10, 11, 11, 16), '#9b6b45', .5); ink(c, [[0, -10], [4, -12], [2, -16], [-4, -14], [-6, -8], [0, -3], [8, -6]], 1.5, .5, false); }
+  return { cvs: cv0, ox: 45, oy: 34 };
+}
+function drawFrog() {
+  const a = actors.frog, sx = a.x - camX, sy = a.y - camY;
+  if (!raceOn && !a.hopY) g.drawImage(SPR.pad.cvs, sx - SPR.pad.ox, sy - SPR.pad.oy + 2);
+  if (tongue > 0) { // catching a fly
+    const u = Math.sin(clamp(1 - tongue / .3, 0, 1) * Math.PI), mx = sx + a.f * 34, my = sy - 30;
+    g.save(); g.strokeStyle = '#e48a94'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(mx, my); g.lineTo(lerp(mx, fly.x - camX, u), lerp(my, fly.y - camY, u)); g.stroke(); g.restore();
+  }
+  g.save(); g.translate(sx, sy + (a.hopY || 0) + Math.sin(t * 3 + a.ph) * .8); g.scale(a.f, 1); g.drawImage(SPR.frog.cvs, -SPR.frog.ox, -SPR.frog.oy + 6); g.restore();
+  if (!fly.gone && !raceOn) { const fx = fly.x - camX, fy = fly.y - camY, w = Math.sin(t * 60) * 3;
+    g.save(); g.fillStyle = '#2b2522'; g.beginPath(); g.arc(fx, fy, 2.6, 0, 7); g.fill(); g.fillStyle = 'rgba(240,240,240,.75)'; g.beginPath(); g.ellipse(fx - 2, fy - 3 - w * .3, 3, 1.6 + w * .2, -.6, 0, 7); g.ellipse(fx + 2, fy - 3 - w * .3, 3, 1.6 + w * .2, .6, 0, 7); g.fill(); g.restore(); }
+}
+function drawFish() {
+  const a = actors.fish, sx = a.x - camX, sy = a.y - camY - a.up * 20 + Math.sin(t * 2 + a.ph) * 3;
+  const weed = chapter === 3 && C3.hunt && !ITEMS[1].got;
+  g.save(); g.globalAlpha = .45 + a.up * .55; g.translate(sx, sy); g.scale(a.f, 1); g.drawImage(SPR.fish.cvs, -SPR.fish.ox, -SPR.fish.oy); g.restore();
+  if (weed) { // a clump of pondweed in the fish's mouth, drawn bright so it reads through the water
+    g.save(); g.translate(sx, sy); g.scale(a.f, 1); g.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      const ang = -.35 + i * .3, L = 38 + (i % 3) * 8, dx = Math.cos(ang), dy = Math.sin(ang);
+      g.strokeStyle = i % 2 ? '#6fae4f' : '#8fcc69'; g.lineWidth = 4.5; g.beginPath(); g.moveTo(40, 4);
+      const pts = [];
+      for (let k = 1; k <= 8; k++) { const u = k / 8, w = Math.sin(t * 2.4 + k * .9 + i * 1.7) * 4 * u; pts.push([40 + dx * L * u - dy * w, 4 + dy * L * u + dx * w]); g.lineTo(...pts[k - 1]); }
+      g.stroke();
+      g.fillStyle = g.strokeStyle; for (const k of [3, 6]) { const [x, y] = pts[k]; g.beginPath(); g.ellipse(x, y, 6, 2.6, ang + .6 * (k % 2 ? 1 : -1), 0, 7); g.fill(); }
+    }
+    g.restore();
+    const s2 = 7 + Math.sin(t * 5) * 3, px = sx + a.f * 62, py = sy - 34; g.save(); g.strokeStyle = `rgba(255,248,214,${.65 + Math.sin(t * 5) * .35})`; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(px, py - s2); g.lineTo(px, py + s2); g.moveTo(px - s2, py); g.lineTo(px + s2, py); g.stroke(); g.restore();
+  }
+  if (a.up < .5) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(143,164,166,.5)'; g.beginPath(); g.ellipse(sx, sy, 70, 24, 0, 0, 7); g.fill(); g.restore(); }
+  g.save(); g.strokeStyle = 'rgba(250,246,236,.8)'; g.lineWidth = 1.5;
+  for (let i = 0; i < 3; i++) { const u = (t * .6 + i / 3) % 1; g.beginPath(); g.arc(sx + a.f * 40 + Math.sin(u * 9) * 3, sy - 10 - u * 40, 2 + i, 0, 7); g.stroke(); }
+  g.restore();
+}
+function drawCh3Props() {
+  for (const [x, y] of PADS) g.drawImage(SPR.pad.cvs, x - camX - SPR.pad.ox, y - camY - SPR.pad.oy + 2);
+  const fx = FINISH + 22 - camX, fy = 560 - camY;
+  g.save(); g.strokeStyle = '#6f5640'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - 120); g.stroke();
+  g.fillStyle = '#d9574a'; g.strokeStyle = 'rgba(59,47,42,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(fx, fy - 120); g.lineTo(fx + 34, fy - 108 + Math.sin(t * 4) * 3); g.lineTo(fx, fy - 96); g.closePath(); g.fill(); g.stroke(); g.restore();
+  if (!C3.hunt) return;
+  for (const it of ITEMS) {
+    if (it.got || !it.onMap) continue;
+    const sx = it.x - camX, sy = it.y - camY + Math.sin(t * 1.7 + it.x) * 1.5;
+    g.drawImage(it.spr.cvs, sx - it.spr.ox, sy - it.spr.oy);
+    const s = 7 + Math.sin(t * 5 + it.x) * 3; g.save(); g.lineCap = 'round'; g.beginPath(); g.moveTo(sx + 22, sy - 34 - s); g.lineTo(sx + 22, sy - 34 + s); g.moveTo(sx + 22 - s, sy - 34); g.lineTo(sx + 22 + s, sy - 34);
+    g.strokeStyle = 'rgba(60,45,35,.45)'; g.lineWidth = 5.5; g.stroke(); g.strokeStyle = `rgba(255,248,214,${.7 + Math.sin(t * 5 + it.x) * .3})`; g.lineWidth = 2.5; g.stroke(); g.restore();
+  }
+}
+function nearItem() {
+  if (chapter !== 3 || !C3.hunt) return null; const p = actors.pip;
+  return ITEMS.find(it => it.onMap && !it.got && Math.hypot(it.x - p.x, it.y - p.y) < 130) || null;
+}
+function drawItemPrompt(it) {
+  const sx = it.x - camX, sy = it.y - camY - 52 + Math.sin(t * 3) * 3;
+  g.save(); g.font = '24px "Patrick Hand"'; const label = 'Click or E: pick up', w = g.measureText(label).width + 26;
+  g.fillStyle = 'rgba(251,247,238,.95)'; g.strokeStyle = '#5a4637'; g.lineWidth = 2.5;
+  g.beginPath(); g.roundRect(sx - w / 2, sy - 34, w, 36, 12); g.fill(); g.stroke();
+  g.fillStyle = '#372a22'; g.textAlign = 'center'; g.fillText(label, sx, sy - 9); g.restore();
+}
+const invEl = $('inv');
+function buildInv() {
+  invEl.innerHTML = '';
+  for (const it of ITEMS) { const s = document.createElement('div'); s.className = 'slot' + (it.got ? ' got' : ''); s.id = 'slot-' + it.id; const im = new Image(); im.alt = ''; im.src = it.img; s.append(im, it.label); invEl.append(s); }
+}
+function giveItem(it, x, y) {
+  it.got = true; C3.got++; blip(SP.pip); splash(.03);
+  munches.push({ x, y, txt: `Got ${it.name}!`, life: 1.5 });
+  ch3Objective();
+  if (C3.got >= 3) { duskRate = .02; duskCap = .8; }
+}
+function pickItem(it) { if (it.got || state !== 'play') return; giveItem(it, it.x, it.y - 60); }
+const DLG3 = {
+  frogIntro: [
+    { w: 'frog', t: "Ribbit! Hey! You're the only duck still awake!" },
+    { w: 'frog', t: 'Race me to the red flag! Nobody races me anymore.' },
+    { choices: [
+      { t: "You're on!", r: [{ w: 'frog', t: 'Ribbit-tastic!' }] },
+      { t: "I'm really fast, you know.", r: [{ w: 'frog', t: "Ha! We'll see about that." }] },
+      { t: 'Is it far?', r: [{ w: 'frog', t: 'Just to the flag. Easy-peasy.' }] }] },
+    { w: 'frog', t: 'On your marks...' }],
+  frogLose: [{ w: 'frog', t: 'Ribbit! Too slow, duckling! Again!' }],
+  frogWin: [
+    { w: 'frog', t: 'Whoa! You actually beat me!' },
+    { w: 'frog', t: 'The ducks used to race me every day. Now they just float around all sleepy.' },
+    { w: 'pip', t: "Everyone's tired. Bo, Mum, everyone. I don't know why." },
+    { w: 'frog', t: "Hmm. If anyone knows, it's old Turtle." },
+    { w: 'frog', t: "He lives in the far reeds, past the Goose. He's seen everything." }],
+  frogAgain: [{ w: 'frog', t: 'Go on! Turtle lives in the far reeds, past the Goose!' }],
+  gooseBefore: [{ w: 'goose', t: 'HONK. What do you want?' }, { w: 'pip', t: 'Nothing... just looking around.' }, { w: 'goose', t: 'Then look somewhere else.' }],
+  gooseTest: [
+    { w: 'goose', t: 'HONK! Stop right there, duckling.' },
+    { w: 'pip', t: 'I need to see the Turtle. He lives past here, right?' },
+    { w: 'goose', t: 'No bread-brained ducklings past this point.' },
+    { choices: [
+      { t: "I don't even eat bread!", r: [{ w: 'goose', t: 'Ha. Every duck eats bread.' }] },
+      { t: 'What does bread-brained mean?', r: [{ w: 'goose', t: 'It means all you think about is the humans and their bread.' }] },
+      { t: "Please? It's important.", r: [{ w: 'goose', t: 'Everything is important to a duckling.' }] }] },
+    { w: 'goose', t: 'Prove it. Bring me three things a duck is SUPPOSED to eat.' }],
+  gooseWait: [{ w: 'goose', t: 'Three real foods. Not bread. Off you go.' }],
+  gooseDone: [
+    { w: 'goose', t: 'Seeds. Pondweed. A water snail.' },
+    { w: 'goose', t: 'Hmph. You really did find real food.' },
+    { w: 'goose', t: "That's what ducks are meant to eat. Not that soggy stuff the humans throw." },
+    { w: 'pip', t: 'So can I see the Turtle now?' },
+    { w: 'goose', t: 'Look at the sky, duckling.' },
+    { w: 'goose', t: 'Turtle only comes up when the sun does. Come back in the morning.' },
+    { w: 'goose', t: '...You did good. Now go home.' }],
+  fishEarly: [
+    { w: 'fish', t: 'Blub! Oh, a duckling. Hi.' },
+    { w: 'fish', t: 'Hey... does the water taste weird to you?' },
+    { choices: [
+      { t: 'Weird how?', r: [{ w: 'fish', t: 'Old and soggy. Like something rotting at the bottom.' }] },
+      { t: "I don't really drink it.", r: [{ w: 'fish', t: "Lucky. I live in it. It's been tasting wrong for ages." }] },
+      { t: 'Tastes fine to me.', r: [{ w: 'fish', t: 'Hmm. Down here, it tastes like old bread.' }] }] },
+    { w: 'fish', t: 'Blub. Anyway. See you around, duckling.' }],
+  fishGive: [
+    { w: 'fish', t: 'Blub! Looking for real food?' },
+    { w: 'fish', t: "Here, take some pondweed. Nobody eats it anymore." }],
+  fishAgain: [{ w: 'fish', t: 'Blub. Still tastes wrong down here.' }]
+};
+function ch3Objective() {
+  objEl.textContent = !C3.frogDone ? 'Swim up the pond' : !C3.hunt ? 'Find the Turtle, past the Goose' : C3.got < 3 ? `Find 3 real duck foods   ${C3.got} / 3` : 'Bring them to the Goose';
+}
+function ch3Talk(id) {
+  if (raceOn) return;
+  const a = actors[id], p = actors.pip;
+  p.f = a.x > p.x ? 1 : -1; if (id !== 'frog') a.f = a.x > p.x ? -1 : 1;
+  busy = id; const done = () => { busy = null; };
+  if (sleepers.includes(id)) return talk([{ w: id, t: 'Zzz...' }], done);
+  if (id === 'frog') return C3.frogDone ? talk(DLG3.frogAgain, done) : frogRace();
+  if (id === 'fish') {
+    if (C3.hunt && !ITEMS[1].got) return fishGive();
+    if (!C3.fishMet) { C3.fishMet = true; return fishTalk(DLG3.fishEarly); }
+    return fishTalk(DLG3.fishAgain);
+  }
+  if (id === 'goose') {
+    if (!C3.frogDone) return talk(DLG3.gooseBefore, done);
+    if (!C3.hunt) return talk(DLG3.gooseTest, () => { done(); startHunt(); });
+    if (C3.got < 3) return talk(DLG3.gooseWait, done);
+    return gooseEnd();
+  }
+}
+function startHunt() { C3.hunt = true; ch3Objective(); duskRate = .006; duskCap = .55; }
+async function rise(up) { const f = actors.fish; for (let i = 0; i <= 10; i++) { f.up = up ? i / 10 : 1 - i / 10; await sleep(.035); } }
+async function fishTalk(lines) { state = 'cut'; resume = 'cut'; await rise(true); await say(lines); await rise(false); busy = null; state = 'play'; }
+async function fishGive() {
+  state = 'cut'; resume = 'cut'; await rise(true);
+  await say(C3.fishMet ? DLG3.fishGive : [...DLG3.fishGive, ...DLG3.fishEarly.slice(1)]);
+  C3.fishMet = true; const f = actors.fish; giveItem(ITEMS[1], f.x, f.y - 80);
+  await sleep(.6); await rise(false); busy = null; state = 'play';
+}
+async function frogRace() {
+  state = 'cut'; resume = 'cut';
+  await say(DLG3.frogIntro);
+  if (!duskRate) { duskRate = .0016; duskCap = .25; }
+  let won = false;
+  while (!won) {
+    const fr = actors.frog, p = actors.pip;
+    Object.assign(fr, { x: PADS[0][0], y: PADS[0][1], f: 1, hopY: 0 });
+    await swimTo('pip', PADS[0][0] - 50, 572, 220); p.f = 1;
+    objEl.textContent = 'Race Frog to the red flag!';
+    for (const s of ['3', '2', '1', 'Go!']) { munches.push({ x: PADS[0][0], y: 440, txt: s, life: .8 }); blip(SP.frog); await sleep(.7); }
+    raceT = 0; raceOn = true; state = 'play'; resume = 'play';
+    won = await new Promise(r => raceDone = r);
+    raceOn = false; state = 'cut'; resume = 'cut';
+    if (!won) await say(DLG3.frogLose);
+  }
+  await say(DLG3.frogWin);
+  C3.frogDone = true; ch3Objective(); busy = null; state = 'play';
+  Object.assign(actors.frog, { x: PADS[PADS.length - 1][0], y: PADS[PADS.length - 1][1], homeX: PADS[PADS.length - 1][0], f: -1 });
+}
+async function gooseEnd() {
+  state = 'cut'; resume = 'cut'; busy = 'goose';
+  const lines = DLG3.gooseDone, i = lines.findIndex(l => l.t === 'Look at the sky, duckling.');
+  await say(lines.slice(0, i + 1));
+  objEl.style.display = 'none'; invEl.style.display = 'none'; duskRate = .3; duskCap = 1; await sleep(2.6);
+  await say(lines.slice(i + 1));
+  await say([{ w: 'think', t: 'The Turtle. In the morning.' }, { w: 'think', t: "Tomorrow, I'm going to find out what's wrong with everyone." }]);
+  $('endH').textContent = 'End of Chapter 3'; $('endP').textContent = 'Next: the Turtle.'; $('cont').style.display = '';
+  state = 'ending'; $('fade').style.opacity = 1; $('menuBtn').style.display = 'none';
+  setTimeout(() => { $('end').style.display = 'flex'; }, 1300);
+}
+function updCh3(dt) {
+  if (dusk < duskCap) dusk = Math.min(duskCap, dusk + duskRate * dt);
+  zT -= dt; if (zT <= 0 && sleepers.length) { zT = .9; const id = sleepers[(Math.random() * sleepers.length) | 0], a = actors[id]; munches.push({ x: a.x + a.f * 30, y: a.y - 70, txt: 'z', life: 1.2 }); }
+  const p = actors.pip, fr = actors.frog, fi = actors.fish, go = actors.goose;
+  // idle life: frog catches flies, fish swims about, goose paces back and forth
+  if (!raceOn && busy !== 'frog' && fr.x === fr.homeX) {
+    fly.x = fr.x + fr.f * (48 + Math.sin(t * 2.3) * 22) + Math.sin(t * 5.1) * 6; fly.y = fr.y - 62 + Math.sin(t * 3.1) * 14;
+    if (fly.gone > 0) fly.gone -= dt;
+    tongueT -= dt; if (tongueT <= 0 && !fly.gone) { tongue = .3; tongueT = 4 + Math.random() * 3; }
+    if (tongue > 0) { tongue -= dt; if (tongue <= 0) { fly.gone = 1.6; munches.push({ x: fr.x, y: fr.y - 70, txt: 'gulp', life: .9 }); } }
+    fr.hopY = fr.hopY < 0 ? Math.min(0, fr.hopY + dt * 60) : 0;
+  }
+  if (busy !== 'fish' && !fi.up) { const k = Math.cos(t * .45); fi.x = FISH_HOME[0] + Math.sin(t * .45) * 110; fi.f = k > 0 ? 1 : -1; }
+  if (busy !== 'goose' && !C3.open) { go.y = 530 + Math.sin(t * .7) * 58; go.f = -1; go.moving = true; }
+  else go.moving = false;
+  if (raceOn) {
+    const HOP = .36; raceT += dt;
+    const i = Math.floor(raceT / HOP), u = (raceT % HOP) / HOP;
+    if (i >= PADS.length - 1) { Object.assign(fr, { x: PADS[PADS.length - 1][0], y: PADS[PADS.length - 1][1], hopY: 0 }); raceOn = false; raceDone(false); }
+    else { fr.x = lerp(PADS[i][0], PADS[i + 1][0], u); fr.y = lerp(PADS[i][1], PADS[i + 1][1], u); fr.hopY = -Math.sin(u * Math.PI) * 40; }
+    if (raceOn && p.x >= FINISH) { raceOn = false; fr.hopY = 0; raceDone(true); }
+  }
+  if (C3.hunt && C3.got < 3 && state === 'play') {
+    ewT -= dt;
+    if (ewT <= 0) for (const b of breads) if (Math.hypot(b.x - p.x, b.y - p.y) < 50) { munches.push({ x: b.x, y: b.y - 50, txt: 'Ew. Not bread.', life: 1.3 }); ewT = 2.5; break; }
+  }
+}
+async function chapter3() {
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  chapter = 3; eagerOn = false; state = 'cut'; resume = 'cut';
+  for (const id of ['title', 'end']) $(id).style.display = 'none';
+  $('fade').style.opacity = 0; objEl.style.display = 'none'; invEl.style.display = 'none'; $('menuBtn').style.display = 'block';
+  timers.length = 0; food.length = 0; thrown.length = 0; munches.length = 0; leaf = null; target = null; kid.on = false; camLock = null;
+  placeCh1();
+  Object.assign(C3, { frogDone: false, hunt: false, got: 0, fishMet: false, open: false }); ITEMS.forEach(i => i.got = false);
+  dusk = 0; duskRate = 0; duskCap = 0; busy = null;
+  sleepers = ['mum', 'bo', 'mallory', 'gus', 'reed'];
+  Object.assign(actors.frog, { x: FROG_HOME[0], y: FROG_HOME[1], homeX: FROG_HOME[0], f: 1, show: true, hopY: 0 });
+  Object.assign(actors.goose, { x: GOOSE_X, y: 530, f: -1, show: true });
+  Object.assign(actors.fish, { x: FISH_HOME[0], y: FISH_HOME[1], f: -1, show: true, up: 0 });
+  NPC = ['frog', 'goose', 'fish', ...sleepers];
+  camX = clamp(actors.pip.x - 640, 0, WW - W); camY = 0;
+  await caption('That evening…');
+  await say([{ w: 'think', t: "Everyone's asleep already. It's not even dark yet." }, { w: 'think', t: 'Maybe someone up the pond wants to play.' }]);
+  state = 'play'; resume = 'play'; ch3Objective(); objEl.style.display = 'block';
+}
+
+// ---------- chapter 4: the goggles ----------
+const C4 = { goggles: false, has: false, turtleDone: false, looked: false, talked: new Set(), stage: {}, onGog: null, done: false };
+let gog = 0, VIG = null;
+const gogBtn = $('gogBtn');
+function updGogBtn() { gogBtn.style.display = C4.has && chapter >= 4 ? 'block' : 'none'; gogBtn.setAttribute('aria-pressed', C4.goggles); gogBtn.textContent = C4.goggles ? 'Goggles off · G' : 'Goggles on · G'; }
+function setGog(on) {
+  if (!C4.has) return;
+  C4.goggles = on; updGogBtn(); blip({ pitch: on ? 1200 : 700, wave: 'sine' });
+  if (on && C4.onGog) { const r = C4.onGog; C4.onGog = null; r(); }
+}
+gogBtn.onclick = e => { e.stopPropagation(); if (state === 'play') setGog(!C4.goggles); };
+const TURTLE_HOME = [4800, 566];
+Object.assign(SP, {
+  turtle: { name: 'Turtle', col: '#bcc79f', pitch: 190, wave: 'sine' },
+  goose:  { name: 'Goose', col: '#c9c3b8', pitch: 330, wave: 'sawtooth' },
+  loaf:   { name: 'Loaf', col: '#f2c46d', pitch: 430, wave: 'square', host: 'mum' },
+  dough:  { name: 'Dough', col: '#f1ddb0', pitch: 340, wave: 'square', host: 'reed' },
+  sog:    { name: 'Sog', col: '#f5d27e', pitch: 640, wave: 'square', host: 'mallory' },
+  crust:  { name: 'Crust', col: '#d9a35e', pitch: 280, wave: 'square', host: 'gus' },
+  crumb:  { name: 'Crumb', col: '#f7dc96', pitch: 990, wave: 'square', host: 'bo' }
+});
+// where each bread creature sits on its duck (shape coords, duck facing right) and where its speech bubble points
+const CRE = {
+  mum:     { w: 'loaf',  top: [-30, -86] },
+  reed:    { w: 'dough', top: [10, -40] },
+  mallory: { w: 'sog',   top: [-22, -46] },
+  gus:     { w: 'crust', top: [-38, -92] },
+  bo:      { w: 'crumb', top: [-14, -52] }
+};
+const CSH = {};
+function buildCreatures() {
+  const sm = (p, n = 2, d = .015) => chaikin(deform(p, 1, d), n);
+  CSH.loaf = sm([[-94, -10], [-93, -30], [-84, -54], [-62, -72], [-32, -81], [-2, -78], [18, -65], [27, -46], [29, -26], [25, -14], [19, -24], [2, -30], [-30, -31], [-60, -27], [-78, -21], [-86, -6]]);
+  CSH.dough = sm([[-46, -6], [-30, -14], [-6, -16], [18, -12], [34, -4], [38, 8], [28, 18], [12, 13], [-2, 22], [-18, 15], [-34, 19], [-48, 9]], 2, .03);
+  CSH.slice = sm([[-18, 18], [-18, -6], [-23, -15], [-17, -24], [-6, -26], [0, -21], [6, -26], [17, -24], [23, -15], [18, -6], [18, 18]], 1, .01);
+  CSH.lens = []; for (let i = 0; i <= 24; i++) { const x = -46 + 92 * i / 24; CSH.lens.push([x, -18 * (1 - (x / 46) ** 2)]); }
+  for (let i = 23; i >= 1; i--) { const x = -46 + 92 * i / 24; CSH.lens.push([x, 16 * (1 - (x / 46) ** 2)]); }
+  CSH.lumps = [[-30, 2, 18, 9], [-6, -2, 15, 9], [12, 4, 11, 6], [-14, 9, 14, 6], [-38, -6, 9, 6]].map(([x, y, rx, ry]) => sm(ell(x, y, rx, ry, 12), 1, .05));
+  VIG = mk(W, H); const c = VIG.getContext('2d');
+  c.fillStyle = 'rgba(22,19,17,.93)'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'destination-out';
+  for (const cx of [390, 890]) { const gr = c.createRadialGradient(cx, 360, 360, cx, 360, 450); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.beginPath(); c.arc(cx, 360, 450, 0, 7); c.fill(); }
+}
+const OUT = '#3b2214';
+function flat(p, fill, lw = 3) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); g.fillStyle = fill; g.fill(); if (lw) { g.lineWidth = lw; g.strokeStyle = OUT; g.lineJoin = 'round'; g.stroke(); } }
+function dot(x, y, r, fill, lw = 0) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = fill; g.fill(); if (lw) { g.lineWidth = lw; g.strokeStyle = OUT; g.stroke(); } }
+function line(pts, lw = 2.4) { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.lineWidth = lw; g.strokeStyle = OUT; g.lineCap = 'round'; g.stroke(); }
+function speaking(w) { return state === 'dialogue' && cur && cur.w === w && typing; }
+function face(x, y, r, mood, talking, ph) {
+  const blink = (t + ph) % 3.4 < .13, ex = r * .46, mo = talking && Math.sin(t * 16) > -.2;
+  g.save(); g.translate(x, y);
+  if (mood === 'sleepy') { for (const f of [-1, 1]) line([[f * ex - r * .2, 0], [f * ex, r * .14], [f * ex + r * .2, 0]], 2.2); }
+  else if (mood === 'scared') { for (const f of [-1, 1]) { dot(f * ex, 0, r * .26, '#fffaf0', 2); dot(f * ex, r * .05, r * .1, OUT); line([[f * ex - r * .2, -r * .42], [f * ex + r * .16, -r * .5]], 2); } }
+  else { for (const f of [-1, 1]) blink ? line([[f * ex - r * .14, 0], [f * ex + r * .14, 0]], 2.2) : dot(f * ex, 0, r * .12, OUT); }
+  if (mood === 'grumpy') for (const f of [-1, 1]) line([[f * ex * 1.5, -r * .38], [f * ex * .4, -r * .2]], 2.6);
+  if (mood === 'cheeky') line([[ex - r * .2, -r * .42], [ex + r * .2, -r * .32]], 2.4);
+  const my = r * .45;
+  if (mo) { g.beginPath(); g.ellipse(0, my, r * .17, r * .14, 0, 0, 7); g.fillStyle = '#6b2a1c'; g.fill(); g.lineWidth = 2; g.strokeStyle = OUT; g.stroke(); }
+  else if (mood === 'cheeky') { g.beginPath(); g.arc(0, my - r * .14, r * .26, .25, Math.PI - .25); g.lineWidth = 2.4; g.strokeStyle = OUT; g.stroke(); }
+  else if (mood === 'grumpy') { g.beginPath(); g.arc(0, my + r * .2, r * .2, Math.PI + .5, -.5); g.lineWidth = 2.4; g.strokeStyle = OUT; g.stroke(); }
+  else if (mood === 'scared') { g.beginPath(); g.ellipse(0, my, r * .08, r * .1, 0, 0, 7); g.lineWidth = 2; g.strokeStyle = OUT; g.stroke(); }
+  else line([[-r * .2, my], [-r * .07, my - r * .06], [r * .07, my + r * .04], [r * .2, my - r * .02]], 2.2);
+  g.restore();
+}
+function mould(spots) { for (const [x, y, r] of spots) { dot(x, y, r, '#97b34a', 1.6); dot(x + r * .3, y - r * .25, r * .35, '#b5cc6a'); } }
+function slice(sc, base, crustCol, spots) { g.save(); g.scale(sc, sc); flat(CSH.slice, crustCol, 3 / sc); g.save(); g.scale(.76, .74); g.translate(0, 2); flat(CSH.slice, base, 0); g.restore(); mould(spots); g.restore(); }
+// draws the bread on one duck, using the transform the duck was just drawn with
+function drawCre(id) {
+  const a = actors[id], c = CRE[id]; if (!c || !a.vis) return;
+  if ((C5.cs[id] ?? 1) < .03) return;
+  const def = CAST[id], talk = speaking(c.w);
+  g.save(); g.globalAlpha = gog; g.translate(a.vx, a.vy); g.scale(a.f * a.vk, a.vk); g.rotate(a.vt); g.scale(def.s, def.s);
+  const cs = C5.cs[id] ?? 1; if (cs !== 1) { const [px, py] = PIV[id]; g.translate(px, py); g.scale(cs, cs); g.translate(-px, -py); }
+  const bounce = talk ? Math.abs(Math.sin(t * 9)) * 2 : C4.stage[id] === 1 ? Math.abs(Math.sin(t * 4)) * 4 : 0;
+  if (id === 'mum') { // a big soggy loaf lying across her back
+    const sq = 1 + Math.sin(t * 1.4) * .02 + (talk ? Math.sin(t * 12) * .03 : 0);
+    g.translate(-30, -28 - bounce); g.scale(1, sq); g.translate(30, 28);
+    flat(CSH.loaf, '#d6913f', 3.2);
+    g.save(); g.beginPath(); CSH.loaf.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.clip();
+    g.fillStyle = '#ecd29a'; g.beginPath(); g.ellipse(-34, -20, 76, 20, 0, 0, 7); g.fill(); g.restore();
+    for (const [x0, y0] of [[-70, -58], [-44, -72], [-14, -70]]) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + 10, y0 - 7, x0 + 20, y0 - 2); g.lineWidth = 2.6; g.strokeStyle = 'rgba(59,34,20,.75)'; g.stroke(); }
+    for (const [x, y] of [[-88, -2], [24, -8], [-50, -22]]) { g.beginPath(); g.ellipse(x, y + 3 + Math.sin(t * 2 + x) * 1.5, 4, 6, 0, 0, 7); g.fillStyle = '#ecd29a'; g.fill(); g.lineWidth = 2; g.strokeStyle = OUT; g.stroke(); }
+    mould([[-64, -40, 6], [-30, -60, 4.5], [-78, -26, 4]]);
+    face(4, -48, 22, 'sleepy', talk, 0);
+  } else if (id === 'reed') { // gloopy dough stuck around his legs at the waterline
+    const wob = Math.sin(t * 2.2) * 1.5;
+    g.translate(0, wob * .3 - bounce * .6);
+    flat(CSH.dough, '#f1ddb0', 3);
+    for (const [x, y, rx, ry] of [[-24, 4, 12, 5], [4, 10, 9, 4], [-36, 12, 6, 3]]) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fillStyle = '#d9c08c'; g.fill(); }
+    g.save(); g.beginPath(); CSH.dough.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.clip(); g.fillStyle = 'rgba(110,146,146,.55)'; g.fillRect(-60, 4, 120, 40); g.restore();
+    face(20, -5 - bounce, 16, 'meh', talk, 1.3);
+  } else if (id === 'mallory') { // a see-through window on her belly, full of soggy bread
+    g.translate(-22, -8);
+    g.save(); g.beginPath(); CSH.lens.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip();
+    g.fillStyle = '#c99384'; g.fillRect(-50, -22, 100, 44); g.fillStyle = 'rgba(120,60,52,.35)'; g.fillRect(-50, -22, 100, 9); g.fillStyle = 'rgba(120,60,52,.2)'; g.fillRect(-50, 10, 100, 12);
+    CSH.lumps.forEach((p, i) => { g.save(); g.translate(0, Math.sin(t * 1.5 + i) * 1.2 - (i === 0 ? bounce : 0)); flat(p, i % 2 ? '#e5c27a' : '#d9b064', 2.2); g.restore(); });
+    g.fillStyle = '#97b34a'; for (const [x, y] of [[-2, -4], [14, 3], [-40, -7]]) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
+    face(-30, 1 - bounce, 15, 'cheeky', talk, 2.1);
+    g.restore();
+    g.beginPath(); CSH.lens.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke();
+    g.save(); g.scale(.9, .82); g.beginPath(); CSH.lens.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.7)'; g.stroke(); g.restore();
+    g.beginPath(); g.moveTo(-30, -9); g.quadraticCurveTo(-18, -14, -4, -13); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineCap = 'round'; g.stroke();
+    g.beginPath(); g.moveTo(8, -11); g.lineTo(14, -10); g.stroke();
+  } else if (id === 'gus') { // a stale, mouldy slice hanging on to his bent wing
+    g.translate(-38, -56 - bounce); g.rotate(-.32 + Math.sin(t * 1.1) * .03);
+    line([[-17, -2], [-27, -10]], 3); line([[17, -4], [26, -14]], 3);
+    slice(1.25, '#e3c78a', '#a8682c', [[-9, 10, 5], [10, -10, 4], [11, 12, 3.5]]);
+    face(0, 0, 20, 'grumpy', talk, .7);
+  } else if (id === 'bo') { // a small fresh piece on his drooping wing
+    g.translate(-14, -32 - bounce); g.rotate(-.2);
+    slice(.78, '#f3d48e', '#c98a3c', [[8, 10, 3.5]]);
+    face(0, -1, 12, 'scared', talk, 1.9);
+  }
+  g.restore();
+}
+function drawPipGoggles(s) {
+  const ex = 46 * s, ey = -58 * s;
+  if (C4.goggles) {
+    g.lineCap = 'round'; g.strokeStyle = OUT; g.lineWidth = 7; g.beginPath(); g.moveTo(ex - 4, ey); g.quadraticCurveTo(30 * s, ey - 4, 19 * s, ey + 4); g.stroke();
+    g.strokeStyle = '#3f8f8a'; g.lineWidth = 4; g.stroke();
+    g.beginPath(); g.ellipse(ex + 1, ey, 9 * s, 7.5 * s, 0, 0, 7); g.fillStyle = 'rgba(150,214,214,.6)'; g.fill(); g.lineWidth = 3.6; g.strokeStyle = OUT; g.stroke();
+    g.beginPath(); g.ellipse(ex + 1, ey, 7 * s, 5.6 * s, 0, 0, 7); g.lineWidth = 2; g.strokeStyle = '#3f8f8a'; g.stroke();
+    g.beginPath(); g.arc(ex - 1, ey - 1, 4 * s, Math.PI * 1.1, Math.PI * 1.6); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke();
+  } else {
+    const gx = ex - 6 * s, gy = ey - 14 * s;
+    g.lineCap = 'round'; g.strokeStyle = OUT; g.lineWidth = 6.5; g.beginPath(); g.moveTo(gx - 4, gy + 1); g.lineTo(24 * s, gy + 6); g.stroke(); g.strokeStyle = '#3f8f8a'; g.lineWidth = 3.6; g.stroke();
+    g.beginPath(); g.ellipse(gx, gy, 7.5 * s, 5.5 * s, -.2, 0, 7); g.fillStyle = 'rgba(150,210,214,.7)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#3b2f2a'; g.stroke();
+  }
+}
+function turtleSprite() {
+  const cv0 = mk(280, 190), c = cv0.getContext('2d'); c.translate(140, 140);
+  solid(c, deform(ell(0, 8, 112, 32, 18), 1, .03), '#8b8a78', .45);
+  wash(c, ell(-20, -14, 80, 9, 12), '#7b8f55', { layers: 6, alpha: .2, v: .2, bv: .2, edge: 0 });
+  solid(c, ell(-54, -14, 18, 10, 12, .4), '#8d9b69');
+  solid(c, ell(42, -12, 16, 11, 12, -.4), '#8d9b69');
+  const neck = chaikin([[40, -30], [66, -46], [84, -58], [96, -50], [80, -34], [56, -20]], 2);
+  solid(c, neck, '#93a170');
+  for (const k of [0, 1, 2]) ink(c, [[60 + k * 8, -42 + k * 2], [66 + k * 8, -30 + k * 3]], 1.4, .45, false);
+  solid(c, deform(ell(98, -60, 22, 16, 16, -.15), 1, .01), '#93a170');
+  const shell = []; for (let i = 0; i <= 20; i++) { const a = Math.PI + Math.PI * i / 20; shell.push([-6 + Math.cos(a) * 76, -16 + Math.sin(a) * 58]); }
+  solid(c, chaikin(deform(shell, 1, .01), 1), '#6e7a4b');
+  solid(c, chaikin([[-84, -18], [72, -18], [66, -8], [-78, -8]], 1), '#a99c69', .45);
+  for (const [x, y, r] of [[-30, -46, 18], [6, -50, 17], [38, -36, 14], [-56, -30, 13], [-10, -28, 12], [20, -26, 10]]) ink(c, chaikin(ell(x, y, r, r * .75, 6), 1), 1.6, .4);
+  for (const [x, y, r] of [[-40, -58, 10], [14, -64, 8], [-64, -36, 7]]) wash(c, ell(x, y, r, r * .6, 10), '#7f9a4c', { layers: 5, alpha: .25, v: .2, bv: .2, edge: 0 });
+  c.fillStyle = '#1d1410'; c.beginPath(); c.arc(106, -64, 3.2, 0, 7); c.fill();
+  c.fillStyle = '#93a170'; c.beginPath(); c.arc(106, -64.5, 4.2, Math.PI, 0); c.fill();
+  ink(c, [[100, -66], [112, -66]], 1.8, .7, false); ink(c, [[99, -71], [111, -73]], 1.4, .45, false);
+  ink(c, [[104, -52], [112, -54], [118, -58]], 1.8, .6, false);
+  return { cvs: cv0, ox: 140, oy: 140 };
+}
+function drawTurtle() {
+  const a = actors.turtle, k = depth(a.y), sx = a.x - camX, sy = a.y - camY + (speaking('turtle') ? -Math.abs(Math.sin(t * 8)) * 1.5 : 0);
+  if (sx < -240 || sx > W + 240) return;
+  g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(143,164,166,.5)'; g.beginPath(); g.ellipse(sx, sy + 12, 120 * k, 12 * k, 0, 0, 7); g.fill(); g.restore();
+  g.save(); g.translate(sx, sy); g.scale(a.f * k, k); g.drawImage(SPR.turtle.cvs, -SPR.turtle.ox, -SPR.turtle.oy); g.restore();
+}
+const DLG4 = {
+  intro: [
+    { w: 'pip', t: "Bo! Bo! Guess what? Today I'm going to find the Turtle!" },
+    { w: 'bo', t: '...Mm.' },
+    { w: 'pip', t: 'Bo? Your wing looks funny.' },
+    { w: 'bo', t: "It's fine. It just won't fold right today." },
+    { choices: [
+      { t: 'Does it hurt?', r: [{ w: 'bo', t: 'No. It just feels heavy. Go away, Pip.' }] },
+      { t: 'Let me see!', r: [{ w: 'bo', t: 'Stop staring at it. Go away, Pip.' }] },
+      { t: 'Come with me to the Turtle!', r: [{ w: 'bo', t: "I can't swim that far today. Go away, Pip." }] }] },
+    { w: 'think', t: "Won't fold right... That's how Gus said his wing started out." },
+    { w: 'think', t: 'I need to get to the Turtle. Now.' }],
+  mumPlain: [{ w: 'mum', t: "Morning, sweet pea. Mummy's still a bit sleepy." }],
+  reedPlain: [{ w: 'reed', t: 'Hup— hnnf. Nope. Not today either.' }],
+  malloryPlain: [{ w: 'mallory', t: 'Still full. Still not moving.' }],
+  gusPlain: [{ w: 'gus', t: 'Morning, little Pip. Off on an adventure?' }],
+  boPlain: [{ w: 'bo', t: 'Go away, Pip...' }],
+  frog: [{ w: 'frog', t: 'Ribbit! Morning, champ! Goose says you can go past today.' }],
+  fish: [{ w: 'fish', t: 'Blub. Morning, duckling. The water still tastes like old bread.' }],
+  goose: [{ w: 'goose', t: "Turtle's up. Go on, duckling. Don't keep him waiting." }],
+  turtle1: [
+    { w: 'turtle', t: 'Well, well. A yellow duckling. The Goose said you might come.' },
+    { w: 'pip', t: "Hi, Turtle. Something's wrong with all the ducks." },
+    { w: 'pip', t: "Mum's always tired. Uncle Reed can't lift himself up. Mallory won't eat. And now Bo's wing is going funny." },
+    { w: 'pip', t: 'I have no one to play with...' },
+    { w: 'turtle', t: "I know, little one. I've watched the ducks on this pond since your grandma's grandma was an egg." },
+    { w: 'turtle', t: "It's the bread." },
+    { w: 'pip', t: 'The bread? But everyone loves bread.' },
+    { w: 'turtle', t: "That's the problem, Pip." },
+    { w: 'turtle', t: "The ducks love their bread so much that they don't realize that it's hurting them." },
+    { w: 'pip', t: 'What do you mean?' },
+    { w: 'turtle', t: "Bread fills their bellies up, but there's nothing nutritious about bread for ducks." },
+    { w: 'turtle', t: 'But the bread is just so good, so they stop eating the right food. And slowly, slowly, they get weak.' },
+    { w: 'pip', t: "If you knew, why didn't you tell them?" },
+    { w: 'turtle', t: 'I did. A long, long time ago.' },
+    { w: 'turtle', t: "They laughed at me. 'Bread comes from the humans,' they said. 'Humans know best.'" },
+    { choices: [
+      { t: "I wish they would've listened.", r: [{ w: 'turtle', t: "I do too, little Pip. But ducks don't believe what they can't see." }] },
+      { t: "I would've listened.", r: [{ w: 'turtle', t: "I think you would. But most ducks don't believe what they can't see." }] },
+      { t: 'Will they listen to me?', r: [{ w: 'turtle', t: "Not if you just tell them. Ducks don't believe what they can't see." }] }] },
+    { w: 'turtle', t: 'So I have something for you.' },
+    { w: 'turtle', t: 'I found these at the bottom of the pond, many summers ago.' }],
+  turtle2: [
+    { w: 'turtle', t: "Look through them, and you'll see what the bread is doing to your family." },
+    { w: 'turtle', t: "But listen. What you see isn't really there. You can't touch it, and you can't pull it off." },
+    { w: 'turtle', t: 'You can only talk to it.' },
+    { w: 'pip', t: 'Talk to... what?' },
+    { w: 'turtle', t: 'Go on. Try them.' }],
+  turtle3: [
+    { w: 'think', t: 'Everything looks... the same?' },
+    { w: 'turtle', t: "Ha. I eat snails and pondweed, little one. There's nothing on me." },
+    { w: 'turtle', t: 'Go home. Look at your family.' }],
+  turtle3home: [{ w: 'think', t: 'Whoa... is that BREAD? On everyone?!' }],
+  turtleAgain: [{ w: 'turtle', t: 'Go home, little one. Look at your family.' }],
+  // with the goggles on: first Pip talks to the duck, then the player has to click the bread to talk to it
+  mumDuck: [
+    { w: 'pip', t: "Mum! There's a giant, soggy loaf of bread lying on your back!" },
+    { w: 'mum', t: "...Sweet pea, there's nothing on my back. And what are those funny-looking things on your face?" }],
+  mumBread: [
+    { w: 'loaf', t: "...hello. Sorry. I know I'm very heavy." },
+    { choices: [
+      { t: 'Who are you?', r: [{ w: 'loaf', t: "I'm all the soggy bread she's eaten." }] },
+      { t: 'Get off her!', r: [{ w: 'loaf', t: "I wish I could. I'm so heavy, I can't even move." }] },
+      { t: 'Are you okay?', r: [{ w: 'loaf', t: "Nobody's ever asked me that. ...I'm tired. Like her." }] }] },
+    { w: 'loaf', t: 'All the extra weight on her makes her really tired.' },
+    { w: 'loaf', t: "I'll keep getting bigger as long as she eats bread." }],
+  mumAgain: [{ w: 'loaf', t: 'Still here...' }],
+  reedDuck: [
+    { w: 'pip', t: "Uncle Reed! You've got soggy dough all over your legs!" },
+    { w: 'reed', t: "Dough? Ha! The kid's gone loopy. Must be the sun." }],
+  reedBread: [
+    { w: 'dough', t: 'Oh, you can see me...' },
+    { w: 'dough', t: "I've been stuck to him for a long time now." },
+    { choices: [
+      { t: "Is that why he can't jump?", r: [{ w: 'dough', t: "Yep. I make his legs weaker... I don't do it on purpose, I promise." }] },
+      { t: "Why won't you let go?", r: [{ w: 'dough', t: "Trust me, if I could, I would. But he just won't stop eating bread." }] },
+      { t: 'Can you let go of him?', r: [{ w: 'dough', t: 'Nope. Not until he gives up bread.' }] }] }],
+  reedAgain: [{ w: 'dough', t: 'Still stuck.' }],
+  malloryDuck: [
+    { w: 'mallory', t: 'Pip. What is on your face.' },
+    { w: 'pip', t: 'Goggles! Mallory, I can see the bread!' },
+    { w: 'mallory', t: "Of course you can. There's bread floating all over the pond. Shoo." }],
+  malloryBread: [
+    { w: 'sog', t: "Heh. Hi there! Don't mind me. I'm keeping her full!" },
+    { choices: [
+      { t: 'Full of what?', r: [{ w: 'sog', t: 'Full of ME! Fluffy, soggy nothingness.' }] },
+      { t: "She hasn't eaten all day!", r: [{ w: 'sog', t: "She doesn't think she needs to! I'm taking up all the room." }] },
+      { t: "Is that why she's so grumpy?", r: [{ w: 'sog', t: "Heh. Wouldn't you be? She's starving, and she doesn't even know it." }] }] },
+    { w: 'sog', t: "She's so full of bread, she never eats anything else. Full AND starving!" },
+    { w: 'pip', t: "That's not funny." },
+    { w: 'sog', t: 'Not my fault now, is it?' }],
+  malloryAgain: [{ w: 'sog', t: 'Hey, still in here.' }],
+  gusDuck: [
+    { w: 'pip', t: "Gus, there's an ugly slice of bread on your wing!" },
+    { w: 'gus', t: 'Is there now? You do have a big imagination, little Pip.' }],
+  gusBread: [
+    { w: 'crust', t: "Hmph. Who are you calling ugly? I'm just stale, jeez..." },
+    { choices: [
+      { t: 'Did you bend his wing?', r: [{ w: 'crust', t: "Little ducks' wings grow fast. Too much bread holding onto their wings makes them grow in crooked." }] },
+      { t: 'Can you fix it?', r: [{ w: 'crust', t: "If Gus stops eating bread, it won't get worse... but that's as much as I know." }] },
+      { t: 'Does it hurt him?', r: [{ w: 'crust', t: "Maybe, but he's used to it now." }] }] },
+    { w: 'crust', t: "No more questions. I'm too stale for this." }],
+  gusAgain: [{ w: 'crust', t: 'Hmph. I said no more questions.' }],
+  boDuck: [
+    { w: 'pip', t: 'Bo, hold still. I need to look at your wing.' },
+    { w: 'bo', t: 'Pip, you look ridiculous. What are those?' },
+    { w: 'pip', t: "Goggles. I can see stuff you can't see." },
+    { w: 'pip', t: "There's a small slice of bread on your wing." },
+    { w: 'bo', t: "...You're being weird again." }],
+  boBread: [
+    { w: 'crumb', t: "Oh, hey. Sorry, I'm a bit shy." },
+    { w: 'crumb', t: "I really don't mean to be trouble." },
+    { choices: [
+      { t: 'Get off my best friend!', r: [{ w: 'crumb', t: "I can't! I really can't. Sorry!" }] },
+      { t: "You're making his wing crooked!", r: [{ w: 'crumb', t: "I don't want to. It's just what bread does." }] },
+      { t: "Why're you so small?", r: [{ w: 'crumb', t: 'Bo is still young, and so am I. If he stops eating bread now, we can both be free and he can get better.' }] }] },
+    { w: 'crumb', t: "I'm just a bebe bread." }],
+  boAgain: [{ w: 'crumb', t: 'Hey...' }],
+  finale1: [
+    { w: 'think', t: 'Bread on Mum. Bread on Uncle Reed. Bread on everyone.' },
+    { w: 'think', t: "Bo's bread seemed nice. Maybe I can ask it some more questions." }],
+  finale2: [
+    { w: 'pip', t: 'I really want to help everyone. How do I make you go away?' },
+    { w: 'crumb', t: "We've all told you. All they need to do is stop eating bread." },
+    { w: 'pip', t: "But they won't stop until the humans stop throwing us bread!" },
+    { w: 'crumb', t: "Then make them throw you something better, Pip. Something that's good for ducks." },
+    { w: 'pip', t: "But there's no way humans will bring pondweed or seeds or snails. They don't have those things where they come from." },
+    { w: 'crumb', t: "I'm not too sure, but I think they have peas." },
+    { w: 'pip', t: 'Peas?' },
+    { w: 'think', t: "I've heard that somewhere before..." },
+    { w: 'think', t: 'Oh yes! The human kid from yesterday. The one who hates peas.' },
+    { w: 'think', t: 'The kid promised to come back today. I have to find a way to get the kid to feed us peas, not bread.' },
+    { w: 'pip', t: "Hang on, Bo. I'm going to save everyone from the bread." },
+    { w: 'bo', t: 'Ugh... whatever, Pip.' }]
+};
+function breadWaiting(id) { return !!CRE[id] && C4.goggles && ((chapter === 4 && C4.stage[id] === 1) || (chapter === 6 && C6.phase === 'check' && !C6.talked.has(id))); }
+function ch4Objective() {
+  objEl.textContent = !C4.turtleDone ? 'Find the Turtle, past the Goose' : !C4.looked ? 'Press G to put on the goggles' : `Talk to the bread on the ducks   ${C4.talked.size} / 5`;
+}
+function ch4Talk(id) {
+  const a = actors[id], p = actors.pip;
+  p.f = a.x > p.x ? 1 : -1; if (!['frog', 'turtle'].includes(id)) a.f = a.x > p.x ? -1 : 1;
+  if (id === 'reed') a.f = 1;
+  busy = id; const done = () => { busy = null; };
+  if (id === 'frog') return talk(DLG4.frog, done);
+  if (id === 'fish') return fishTalk(DLG4.fish);
+  if (id === 'goose') return talk(DLG4.goose, done);
+  if (id === 'turtle') return C4.turtleDone ? talk(DLG4.turtleAgain, done) : turtleScene();
+  if (C4.goggles && C4.looked) {
+    const st = C4.stage[id] || 0;
+    // first Pip tells the duck what he sees; then the player has to click the bread itself to talk to it
+    if (st === 0) return talk(DLG4[id + 'Duck'], () => { done(); C4.stage[id] = 1; });
+    if (st === 1) return talk(DLG4[id + 'Bread'], () => { done(); C4.stage[id] = 2; C4.talked.add(id); ch4Objective(); if (C4.talked.size === 5) finale4(); });
+    return talk(DLG4[id + 'Again'], done);
+  }
+  const plain = DLG4[id + 'Plain'];
+  if (C4.looked && !C4.talked.has(id)) return talk([...plain, { w: 'think', t: 'I should look with the goggles.' }], done);
+  return talk(plain, done);
+}
+async function turtleScene() {
+  state = 'cut'; resume = 'cut'; busy = 'turtle';
+  await say(DLG4.turtle1);
+  const p = actors.pip; C4.has = true; updGogBtn(); splash(.03);
+  munches.push({ x: p.x, y: p.y - 120, txt: 'Got the goggles!', life: 1.8 });
+  await sleep(1.2);
+  await say(DLG4.turtle2);
+  C4.turtleDone = true; busy = null; ch4Objective();
+  state = 'play'; resume = 'play';
+  if (!C4.goggles) await new Promise(r => C4.onGog = r);
+  await sleep(.8);
+  state = 'cut'; resume = 'cut';
+  // only the Turtle's lines if Pip is still with him; back home, Pip just reacts to the bread he can see
+  const p2 = actors.pip, nearTurtle = Math.abs(p2.x - actors.turtle.x) < 700;
+  const seesBread = Object.keys(CRE).some(id => Math.abs(actors[id].x - p2.x) < 640);
+  if (nearTurtle) await say(DLG4.turtle3); else if (seesBread) await say(DLG4.turtle3home);
+  C4.looked = true; ch4Objective(); state = 'play'; resume = 'play';
+}
+async function finale4() {
+  state = 'cut'; resume = 'cut'; objEl.style.display = 'none'; busy = 'bo';
+  await sleep(.6);
+  await say(DLG4.finale1);
+  if (!C4.goggles) setGog(true);
+  const b = actors.bo, side = actors.pip.x < b.x ? -1 : 1;
+  await swimTo('pip', b.x + side * 125, clamp(b.y + 8, 455, 600), 170); actors.pip.f = -side; b.f = side;
+  await say(DLG4.finale2);
+  await sleep(.4);
+  $('endH').textContent = 'End of Chapter 4'; $('endP').textContent = 'Next: the kid comes back.'; $('cont').style.display = '';
+  state = 'ending'; $('fade').style.opacity = 1; $('menuBtn').style.display = 'none'; gogBtn.style.display = 'none';
+  setTimeout(() => { $('end').style.display = 'flex'; }, 1300);
+}
+async function chapter4() {
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  chapter = 4; eagerOn = false; state = 'cut'; resume = 'cut';
+  for (const id of ['title', 'end']) $(id).style.display = 'none';
+  $('fade').style.opacity = 0; objEl.style.display = 'none'; invEl.style.display = 'none'; $('menuBtn').style.display = 'block';
+  timers.length = 0; food.length = 0; thrown.length = 0; munches.length = 0; leaf = null; target = null; kid.on = false; camLock = null;
+  placeCh1();
+  Object.assign(C4, { goggles: false, has: false, turtleDone: false, looked: false, onGog: null, stage: {} }); C4.talked.clear(); gog = 0; updGogBtn();
+  Object.assign(C3, { frogDone: true, hunt: false, got: 3, fishMet: true, open: true }); ITEMS.forEach(i => i.got = true);
+  dusk = 0; duskRate = 0; duskCap = 0; busy = null; sleepers = [];
+  Object.assign(actors.frog, { x: FROG_HOME[0], y: FROG_HOME[1], homeX: FROG_HOME[0], f: 1, show: true, hopY: 0 });
+  Object.assign(actors.goose, { x: GOOSE_X, y: 466, f: -1, show: true });
+  Object.assign(actors.fish, { x: FISH_HOME[0], y: FISH_HOME[1], f: -1, show: true, up: 0 });
+  Object.assign(actors.turtle, { x: TURTLE_HOME[0], y: TURTLE_HOME[1], f: -1, show: true });
+  NPC = ['bo', 'mum', 'mallory', 'reed', 'gus', 'frog', 'goose', 'fish', 'turtle'];
+  Object.assign(actors.pip, { x: 1360, y: 530, f: 1 });
+  camX = clamp(actors.pip.x - 640, 0, WW - W); camY = 0;
+  await caption('The next morning…');
+  await say(DLG4.intro);
+  state = 'play'; resume = 'play'; ch4Objective(); objEl.style.display = 'block';
+}
+
+// ---------- chapter 5: the kid comes back ----------
+const C5 = { cs: {}, ct: {}, box: null, bagDown: null, fly: null };
+const PIV = { mum: [-30, -30], reed: [0, 4], mallory: [-22, -8], gus: [-38, -56], bo: [-14, -32] };
+let spot = null, PEA = null;
+function setKid(K) {
+  kid.def = K; kid.spr = kidSprite(K);
+  SP.kid = { name: K.name, col: K.top === '#ffffff' ? '#cfe3f3' : K.top, pitch: K.g === 'f' ? 660 : 560, wave: 'triangle' };
+  try { localStorage.setItem('dftd-kid', KIDS.indexOf(K)); } catch (e) {}
+}
+function peaSprite() {
+  const c0 = mk(40, 30), c = c0.getContext('2d'); c.translate(20, 16);
+  for (const [x, y] of [[-6, 2], [5, 3], [0, -4]]) { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = '#7cc25a'; c.fill(); c.lineWidth = 1.6; c.strokeStyle = 'rgba(40,60,30,.7)'; c.stroke(); c.beginPath(); c.arc(x - 1.5, y - 1.5, 1.5, 0, 7); c.fillStyle = 'rgba(255,255,255,.6)'; c.fill(); }
+  return { cvs: c0, ox: 20, oy: 16 };
+}
+function drawLunchbox(c, x, y, k, open, peas) {
+  c.save(); c.translate(x, y); c.scale(k, k); c.lineWidth = 2.5; c.strokeStyle = 'rgba(59,47,42,.75)'; c.lineJoin = 'round';
+  if (open) {
+    c.save(); c.translate(0, -22); c.rotate(-.35); c.beginPath(); c.roundRect(-24, -10, 48, 10, 4); c.fillStyle = '#5c8fc4'; c.fill(); c.stroke(); c.restore();
+    c.beginPath(); c.roundRect(-24, -22, 48, 22, 4); c.fillStyle = '#6fa3d6'; c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(-20, -21, 40, 8, 3); c.fillStyle = '#f3ecd8'; c.fill();
+    for (let i = 0; i < peas; i++) { c.beginPath(); c.arc(-15 + i * 6, -18 + (i % 2) * 3, 3.6, 0, 7); c.fillStyle = '#7cc25a'; c.fill(); c.lineWidth = 1.2; c.stroke(); }
+  } else {
+    c.beginPath(); c.roundRect(-24, -26, 48, 26, 5); c.fillStyle = '#6fa3d6'; c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-24, -16); c.lineTo(24, -16); c.stroke();
+    c.beginPath(); c.arc(0, -26, 8, Math.PI, 0); c.lineWidth = 3; c.stroke();
+  }
+  c.restore();
+}
+function drawTinyGoggles(c, x, y, s, rot = 0) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); c.lineCap = 'round';
+  c.strokeStyle = OUT; c.lineWidth = 5; c.beginPath(); c.moveTo(-16, 0); c.lineTo(16, 0); c.stroke(); c.strokeStyle = '#3f8f8a'; c.lineWidth = 3; c.stroke();
+  for (const f of [-1, 1]) { c.beginPath(); c.ellipse(f * 8, 0, 7, 6, 0, 0, 7); c.fillStyle = 'rgba(150,214,214,.85)'; c.fill(); c.lineWidth = 2.6; c.strokeStyle = OUT; c.stroke(); }
+  c.restore();
+}
+function drawCh5Props() {
+  if (C5.bagDown) { const b = C5.bagDown, sx = b.x - camX, sy = b.y - camY, k = kid.k;
+    g.save(); g.translate(sx, sy); g.scale(k, k); g.fillStyle = '#e2c79a'; g.strokeStyle = 'rgba(59,47,42,.6)'; g.lineWidth = 2;
+    g.beginPath(); g.roundRect(-17, -42, 34, 42, 4); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-17, -32); g.lineTo(17, -32); g.stroke();
+    g.fillStyle = '#d9b26e'; g.beginPath(); g.ellipse(0, -44, 12, 6, 0, Math.PI, 0); g.fill();
+    if (gog > .01) { g.globalAlpha = gog; face(0, -47, 9, 'meh', false, 3.3); }
+    g.restore(); }
+  if (C5.box) drawLunchbox(g, C5.box.x - camX, C5.box.y - camY, 1, C5.box.open, C5.box.peas);
+}
+function drawGogFly() {
+  if (C5.fly) { const f = C5.fly, u = clamp(f.u, 0, 1); drawTinyGoggles(g, lerp(f.x0, f.x1, u) - camX, lerp(f.y0, f.y1, u) - Math.sin(u * Math.PI) * 90 - camY, 1, u * 9); }
+}
+function flyGoggles(x0, y0, x1, y1) { return new Promise(r => { C5.fly = { x0, y0, x1, y1, u: 0, r }; }); }
+function updCh5(dt) {
+  if (C5.fly) { C5.fly.u += dt / .8; if (C5.fly.u >= 1) { const r = C5.fly.r; C5.fly = null; r(); } }
+  for (const id in C5.ct) { const c = C5.cs[id] ?? 1; C5.cs[id] = c + (C5.ct[id] - c) * Math.min(1, dt * 2.5); }
+}
+function nearSpot() { if (!spot || state !== 'play') return null; const p = actors.pip; return Math.abs(p.x - spot.x) < spot.r && Math.abs(p.y - spot.y) < 90 ? spot : null; }
+function drawLabel(sx, sy, label) {
+  g.save(); g.font = '24px "Patrick Hand"'; const w = g.measureText(label).width + 26;
+  g.fillStyle = 'rgba(251,247,238,.95)'; g.strokeStyle = '#5a4637'; g.lineWidth = 2.5;
+  g.beginPath(); g.roundRect(sx - w / 2, sy - 34, w, 36, 12); g.fill(); g.stroke();
+  g.fillStyle = '#372a22'; g.textAlign = 'center'; g.fillText(label, sx, sy - 9); g.restore();
+}
+function waitSpot(s) { return new Promise(r => { spot = { ...s, act: () => { spot = null; r(); } }; }); }
+function kidSays(t) { return { w: 'kid', t }; }
+// splash droplets, a louder quack, and night falling for the end of the chapter
+const drops = []; let night = 0, nightTo = 0, panT = -1;
+const STARS = Array.from({ length: 70 }, (_, i) => ({ x: (i * 197.3) % W, y: -660 + ((i * 131.7) % 820), r: .8 + (i % 3) * .5, ph: i * 1.7 }));
+function splashAt(x, y, tx, ty, n = 40) {
+  splash(.32);
+  for (let i = 0; i < n; i++) { const u = .55 + Math.random() * .55, dx = (tx - x), dy = (ty - y); drops.push({ x, y, vx: dx * u * (.9 + Math.random() * .3) / .9, vy: -260 - Math.random() * 160, g: 600, life: .9 + Math.random() * .3, r: 3.5 + Math.random() * 3.5 }); }
+  for (let i = 0; i < 3; i++) drops.push({ ring: true, x: x + 40, y: y + 4, life: 1 + i * .25, r: 10 + i * 6 });
+}
+function updDrops(dt) {
+  for (const d of drops) { d.life -= dt; if (d.ring) { d.r += 60 * dt; continue; } d.x += d.vx * dt; d.y += d.vy * dt; d.vy += d.g * dt; }
+  for (let i = drops.length - 1; i >= 0; i--) if (drops[i].life <= 0) drops.splice(i, 1);
+}
+function drawDrops() {
+  for (const d of drops) {
+    const a = clamp(d.life, 0, 1);
+    if (d.ring) { g.save(); g.strokeStyle = `rgba(240,246,244,${a * .7})`; g.lineWidth = 2; g.beginPath(); g.ellipse(d.x - camX, d.y - camY, d.r * 1.6, d.r * .45, 0, 0, 7); g.stroke(); g.restore(); continue; }
+    g.save(); g.fillStyle = `rgba(214,236,240,${a})`; g.strokeStyle = `rgba(90,130,140,${a * .6})`; g.lineWidth = 1;
+    g.beginPath(); g.ellipse(d.x - camX, d.y - camY, d.r * .8, d.r, 0, 0, 7); g.fill(); g.stroke(); g.restore();
+  }
+}
+function loudQuack() {
+  if (AC && sfxOn) {
+    const at = AC.currentTime;
+    for (const dl of [0, .26, .52]) {
+      const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(560, at + dl); o.frequency.exponentialRampToValueAtTime(300, at + dl + .24);
+      const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = 1.6;
+      const gn = AC.createGain(); gn.gain.setValueAtTime(0, at + dl); gn.gain.linearRampToValueAtTime(.75, at + dl + .015); gn.gain.exponentialRampToValueAtTime(.001, at + dl + .26);
+      o.connect(bp); bp.connect(gn); gn.connect(sfxG); o.start(at + dl); o.stop(at + dl + .28);
+    }
+  }
+  const p = actors.pip; munches.push({ x: p.x - 10, y: p.y - 110, txt: 'QUACK!!!', life: 1.4, big: true }); shakeT = .45;
+}
+let shakeT = 0;
+async function quacks(n) { const p = actors.pip; for (let i = 0; i < n; i++) { quack(); munches.push({ x: p.x - 20 + i * 18, y: p.y - 95 - i * 12, txt: 'Quack!', life: 1 }); await sleep(.45); } }
+async function happyHops() { const p = actors.pip; quack(); munches.push({ x: p.x, y: p.y - 110, txt: 'Yay!', life: 1.4, big: true }); for (let i = 0; i < 3; i++) { p.hopY = 1; await sleep(.32); } }
+function drawNight() {
+  if (night < .005) return;
+  g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(52,64,112,${night * .8})`; g.fillRect(0, 0, W, H); g.restore();
+  g.save(); for (const s of STARS) { const y = s.y - camY - SKY_TOP * .0; if (y < -10 || y > 330) continue; g.globalAlpha = night * (.55 + .45 * Math.sin(t * 2 + s.ph)); g.fillStyle = '#fff8e0'; g.beginPath(); g.arc(s.x, y, s.r, 0, 7); g.fill(); } g.restore();
+}
+function updNight(dt) {
+  night += (nightTo - night) * Math.min(1, dt * .5);
+  if (panT >= 0) { panT += dt; camY = lerp(0, -520, ease(clamp(panT / 5, 0, 1))); }
+  if (shakeT > 0) shakeT -= dt;
+}
+const pron = K => K && K.g === 'm' ? { s: 'he', o: 'him' } : { s: 'she', o: 'her' };
+const DLG5 = {
+  arrive: [
+    { w: 'mum', t: "Oh! The human's back!" },
+    kidSays('Hiiii, duckies! I came back, just like I pinky promised!'),
+    kidSays('And guess what? I brought even MORE bread!')],
+  rush: [{ w: 'bo', t: 'Bread! Bread!' }],
+  notThisTime: [{ w: 'think', t: 'Not this time.' }, kidSays('Okay, okay! Who wants the first piece?')],
+  huh: [
+    kidSays('Huh? Are these... goggles?'),
+    kidSays("Do you want me to look? I guess it won't hurt to.")],
+  sees: [
+    kidSays('Oh my, is that BREAD?! Lots and lots of nasty, gooey bread.'),
+    kidSays('Ew, ew, EW!'),
+    kidSays("It's all over the other ducks, but... there's none on you, picky duck."),
+    kidSays('Is the bread hurting your friends, picky duck? Is this what you wanted to show me?')],
+  sorry: [
+    kidSays("Oh no, I didn't know. Everybody feeds ducks bread!"),
+    kidSays("I've been hurting you this whole time...")],
+  lunch1: [
+    kidSays("I'm never throwing this bread again. I pinky pinky promise!"),
+    kidSays("My dad packed lunch for me today. Maybe there's something you'll like more than bread!")],
+  lunch2: [
+    kidSays('Ugh. PEAS. Again.'),
+    kidSays('Peas are the yuckiest food in the whole world!'),
+    kidSays('Dad ALWAYS packs peas.'),
+    { w: 'think', t: 'Peas! Right there!' }],
+  peas1: [
+    kidSays("Help yourself. I don't like them anyway."),
+    kidSays('Hmmmm... If picky duck likes them, they must be good. Is that right, picky duck?')],
+  glasses: [kidSays("Don't forget your glasses, picky duck.")],
+  ducksEat: [
+    { w: 'mallory', t: 'Green seeds? ...Hmph. Fine. One.' },
+    { w: 'mum', t: 'Oh! These are lovely.' },
+    { w: 'gus', t: "Peas! I haven't had these since I was a duckling." },
+    { w: 'bo', t: '...These are actually really good.' }],
+  promise: [
+    kidSays('This is the BEST trade ever. You get my peas, and I never have to eat them!'),
+    kidSays("I'm gonna ask Dad to pack extra peas. Every. Single. Day."),
+    kidSays('And no more bread. Not even the crusts. Pinky promise!')],
+  bye: [kidSays('Bye, duckies! See you tomorrow!')],
+  check: [
+    { w: 'bo', t: 'Pip... where did you get those goggles?' },
+    { w: 'pip', t: 'From the Turtle. Long story.' },
+    { w: 'pip', t: 'Speaking of the goggles, I should check now.' }],
+  working: [{ w: 'think', t: "It's working!!!!" }],
+  play: [
+    { w: 'bo', t: '...You look so weird with those things on, Pip.' },
+    { w: 'bo', t: "But I'm feeling a bit better today. So I'll let it slide, weirdo." },
+    { w: 'pip', t: "Thanks, Bo. It's really good to have you back." },
+    { w: 'pip', t: 'So... do you want to play now?' },
+    { w: 'bo', t: 'Fiiiine. Just for a little bit.' }]
+};
+async function feedPea(id, shrinkTo) {
+  const a = actors[id], f = await toss(a.x - 55, clamp(a.y + 6, 460, 600), 'pea');
+  await eat(id, f); C5.ct[id] = shrinkTo;
+}
+async function chapter5() {
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  chapter = 5; eagerOn = false; state = 'cut'; resume = 'cut';
+  for (const id of ['title', 'end']) $(id).style.display = 'none';
+  $('fade').style.opacity = 0; objEl.style.display = 'none'; invEl.style.display = 'none'; $('menuBtn').style.display = 'block';
+  timers.length = 0; food.length = 0; thrown.length = 0; munches.length = 0; drops.length = 0; leaf = null; target = null;
+  placeCh1();
+  C4.has = true; C4.goggles = false; C4.stage = {}; gog = 0; updGogBtn();
+  Object.assign(C5, { cs: {}, ct: {}, box: null, bagDown: null, fly: null }); spot = null; night = nightTo = 0; panT = -1;
+  NPC = [];
+  Object.assign(actors.pip, { x: 1180, y: 578, f: -1 });
+  Object.assign(actors.bo, { x: 1320, y: 530, f: -1 }); Object.assign(actors.mum, { x: 1470, y: 498, f: -1 });
+  Object.assign(actors.mallory, { x: 1400, y: 590, f: -1 }); Object.assign(actors.gus, { x: 980, y: 492, f: 1 });
+  camLock = 260; camX = 260; camY = 0; kid.on = false; kid.eye = false; kid.box = false;
+  await caption('That afternoon…');
+  let K = kid.def;
+  if (!K) { try { const i = localStorage.getItem('dftd-kid'); if (i !== null && KIDS[+i]) K = KIDS[+i]; } catch (e) {} }
+  if (!K) K = await pickKid();
+  setKid(K); kid.on = true; kid.sx = -110; kid.bag = true; kid.box = true; kid.arm = 0;
+  const p = actors.pip, pr = pron(K);
+  await kidWalk(520);
+  eagerOn = true;
+  await say(DLG5.arrive);
+  const swims = [swimTo('mum', 925, 490, 120), swimTo('bo', 905, 598, 120), swimTo('mallory', 1090, 560, 110), swimTo('gus', 1075, 462, 90)];
+  await say(DLG5.rush); await Promise.all(swims);
+  await say(DLG5.notThisTime);
+  await say([{ ask: 'What do you do?', choices: [
+    { t: 'Swim in front of the ducks', act: () => swimTo('pip', 728, 540, 230), r: [kidSays("Hey! What are you doing, picky duck? You don't even like bread!")] },
+    { t: 'Quack really loud', act: () => { loudQuack(); return sleep(1.2); }, r: [kidSays("Whoa, someone's not in a good mood.")] },
+    { t: 'Splash the water', act: async () => { await swimTo('pip', 722, 604, 260); p.f = -1; splashAt(p.x - 60, p.y + 2, kid.sx + 10, kid.sy - 6); await sleep(1.1); }, r: [kidSays('Hey! You got my shoes all wet!')] }] }]);
+  await say([kidSays('Hmm. Are you trying to tell me something?'),
+    { w: 'think', t: `I need to find a way to tell ${pr.o} not to throw the bread.` },
+    { w: 'think', t: `The things the Turtle gave me... Maybe ${pr.s} can see through them too.` }]);
+  // 1. give the kid the goggles
+  objEl.textContent = `Give the goggles to ${K.name}`; objEl.style.display = 'block';
+  state = 'play'; resume = 'play';
+  await waitSpot({ x: 725, y: 560, r: 150, px: kid.sx, py: kid.sy - 258 * kid.k - 8, label: 'E  Give the goggles' });
+  state = 'cut'; resume = 'cut'; objEl.style.display = 'none';
+  await swimTo('pip', 725, 560, 170); p.f = -1;
+  C4.has = false; updGogBtn(); quack();
+  const [hx, hy] = [kid.sx - 22 * kid.k, kid.sy - 184 * kid.k];
+  await flyGoggles(p.x - 50, p.y - 80, hx, hy);
+  kid.bag = false; C5.bagDown = { x: kid.sx - 62, y: kid.sy - 2 };
+  await say(DLG5.huh);
+  kid.eye = true; C4.goggles = true; await sleep(1.2);
+  await say(DLG5.sees);
+  const nod = { t: 'Nod', act: () => { munches.push({ x: p.x, y: p.y - 100, txt: '*nod nod*', life: 1.2 }); p.hopY = .6; } };
+  await say([{ ask: 'What do you do?', choices: [
+    { ...nod, r: DLG5.sorry },
+    { t: 'Quack', act: () => { quack(); munches.push({ x: p.x - 20, y: p.y - 95, txt: 'Quack!', life: 1.1 }); }, r: DLG5.sorry },
+    { t: 'Flap your wings', act: () => { splash(.06); munches.push({ x: p.x, y: p.y - 100, txt: '*flap flap*', life: 1.2 }); }, r: DLG5.sorry }] }]);
+  eagerOn = false;
+  // 2. the lunchbox of peas
+  await say(DLG5.lunch1);
+  kid.box = false; C5.box = { x: 628, y: 590, open: false, peas: 6 }; splash(.02); await sleep(.6);
+  C5.box.open = true; await sleep(.4);
+  await say(DLG5.lunch2);
+  objEl.textContent = `Show ${K.name} what ducks really eat`; objEl.style.display = 'block';
+  state = 'play'; resume = 'play';
+  await waitSpot({ x: 722, y: 590, r: 140, px: 628, py: 534, label: 'E  Eat the peas' });
+  state = 'cut'; resume = 'cut'; objEl.style.display = 'none';
+  await swimTo('pip', 724, 590, 170); p.f = -1;
+  for (let i = 0; i < 3; i++) { C5.box.peas--; blip(SP.pip); munches.push({ x: 650, y: 520, txt: 'nom', life: .9 }); await sleep(.5); }
+  await say(DLG5.peas1);
+  const yes = [kidSays('Yes? Okay, everybody! Peas for EVERYONE!')];
+  await say([{ ask: 'What do you say?', choices: [
+    { t: 'Quack.', act: () => quacks(1), r: yes },
+    { t: 'Quack quack!', act: () => quacks(2), r: yes },
+    { t: 'Quack, quack, quack!', act: () => quacks(3), r: yes }] }]);
+  // 3. the goggles go back to Pip; nobody is looking through them while everyone eats
+  await say(DLG5.glasses);
+  kid.eye = false; C4.goggles = false;
+  await flyGoggles(hx, hy, p.x - 40, p.y - 80);
+  C4.has = true; updGogBtn();
+  C5.box.peas = 0;
+  for (const id of ['mum', 'mallory', 'gus']) { await feedPea(id, .78); await sleep(.3); }
+  await feedPea('bo', .62); await sleep(.8);
+  await say(DLG5.ducksEat);
+  await say(DLG5.promise);
+  await say(DLG5.bye);
+  C5.bagDown = null; C5.box = null; kid.bag = true; kid.box = true;
+  kidWalk(-140); await sleep(3.2); kid.on = false;
+  // 4. Pip checks the bread, then he and Bo finally play
+  await say(DLG5.check);
+  setGog(true); await sleep(1.6);
+  await say(DLG5.working);
+  await happyHops(); await sleep(.4);
+  await say(DLG5.play);
+  setGog(false); await sleep(.5);
+  gogBtn.style.display = 'none';
+  const loop = [[1250, 600, 1180, 520], [1440, 520, 1330, 610], [1300, 470, 1450, 560], [1460, 610, 1260, 480], [1240, 540, 1400, 590]];
+  for (const [px, py, bx, by] of loop) {
+    await Promise.all([swimTo('pip', px, py, 230), swimTo('bo', bx, by, 210)]);
+    splash(.05); munches.push({ x: actors.bo.x, y: actors.bo.y - 95, txt: 'hehe', life: .9 });
+  }
+  nightTo = 1; panT = 0;
+  await sleep(5.6);
+  $('endH').textContent = 'End of Chapter 5'; $('endP').textContent = 'Next: a few days later.'; $('cont').style.display = '';
+  state = 'ending'; $('fade').style.opacity = 1; $('menuBtn').style.display = 'none'; gogBtn.style.display = 'none';
+  setTimeout(() => { $('end').style.display = 'flex'; }, 1300);
+}
+
+// ---------- chapter 6: a few days later ----------
+const C6 = { phase: 'check', talked: new Set() };
+const DW = 2600, DIVE = { on: false, p: { x: 300, y: 260, vx: 0, vy: 0, f: 1 }, f: { x: 180, y: 320, f: 1 }, bread: [], got: 0, murk: 1, cam: 0, bub: [], bubT: 0, said: new Set() };
+let pondClean = false;
+const DLG6 = {
+  intro: [
+    { w: 'bo', t: 'Morning, Pip! Guess what? My wing folds right again! ...Well, almost.' },
+    { w: 'pip', t: "Bo, that's amazing!" },
+    { w: 'bo', t: "The kid comes every day with peas now. Don't tell Mum, but I like them more than bread." },
+    { w: 'think', t: 'I wonder what the bread looks like now.' }],
+  mum: [{ w: 'mum', t: 'Good morning, sweet pea! I feel like I could swim all day.' }],
+  reed: [{ w: 'reed', t: 'Hup! ...Ha! Did you see that, kid? Almost made it!' }],
+  mallory: [{ w: 'mallory', t: "Don't look at me like that. I ate some pondweed. It was... fine." }],
+  gus: [{ w: 'gus', t: 'Morning, little Pip. The pond feels livelier these days.' }],
+  bo: [{ w: 'bo', t: 'Watch! My wing almost folds all the way now!' }],
+  mumBread: [{ w: 'loaf', t: "Psst. I'm not so heavy anymore. She's been eating her peas." }],
+  reedBread: [{ w: 'dough', t: "Ugh. I can't hold on like I used to. His legs are getting strong." }],
+  malloryBread: [{ w: 'sog', t: "There's so much room in here now. It's kinda lonely, actually." }],
+  gusBread: [{ w: 'crust', t: "Hmph. I'm shrinking. Don't get used to it." }],
+  boBread: [{ w: 'crumb', t: "Look how tiny I am! I don't think I'll be here much longer." }],
+  mumAgain: [{ w: 'loaf', t: 'Still here. But lighter!' }],
+  reedAgain: [{ w: 'dough', t: 'Still stuck. Barely.' }],
+  malloryAgain: [{ w: 'sog', t: 'Hey. Still in here. Sort of.' }],
+  gusAgain: [{ w: 'crust', t: 'Hmph.' }],
+  boAgain: [{ w: 'crumb', t: 'Still tiny!' }],
+  checked: [
+    { w: 'think', t: "Everyone's bread is shrinking!" },
+    { w: 'think', t: "...But Gus's wing is still bent." },
+    { w: 'think', t: "His bread is getting smaller. So why isn't his wing getting straighter?" },
+    { w: 'think', t: 'The Turtle will know.' }],
+  frog: [{ w: 'frog', t: 'Ribbit! Your family looks way bouncier these days, champ!' }],
+  goose: [{ w: 'goose', t: 'Hmph. Fewer humans throwing bread around. I approve.' }],
+  fishEarly: [{ w: 'fish', t: 'Blub. The water still tastes like old bread. All that stuff on the bottom...' }],
+  turtleAgain: [{ w: 'turtle', t: 'Go on, little one. The Fish is waiting.' }],
+  turtle: [
+    { w: 'turtle', t: "Back again, little one? Your family's looking healthier. I can tell from here." },
+    { w: 'pip', t: 'They are! The bread on everyone is getting smaller.' },
+    { w: 'pip', t: "But Gus's wing is still bent. Why isn't it getting better?" },
+    { w: 'turtle', t: "Ah. That wing won't get better, Pip." },
+    { w: 'turtle', t: 'Gus ate lots of bread when he was a duckling, while his wing was still growing. So it grew in crooked.' },
+    { w: 'turtle', t: "Once a wing is all grown, it stays that way. Peas can make him stronger, but they can't straighten it." },
+    { w: 'pip', t: 'So... Gus will never fly?' },
+    { w: 'turtle', t: "No. But he can still swim, and eat, and be happy. A bent wing doesn't stop that." },
+    { choices: [
+      { t: "That's not fair.", r: [{ w: 'turtle', t: "No, it isn't. That's why it matters so much what the little ones eat." }] },
+      { t: "Will Bo's wing stay bent too?", r: [{ w: 'turtle', t: 'Not if he keeps eating real food. His wing is still growing, so it can grow in straight.' }] },
+      { t: 'There has to be something!', r: [{ w: 'turtle', t: "Some things can't be fixed, little one. But they can be stopped from happening again." }] }] },
+    { w: 'turtle', t: 'Ducklings who eat real food now will grow straight, strong wings.' },
+    { w: 'pip', t: 'Then I\'ll make sure every duckling in this pond knows!' },
+    { w: 'turtle', t: "Good. And there's one more thing." },
+    { w: 'turtle', t: "All the bread the ducks didn't eat sank to the bottom of the pond. It's still down there, rotting." },
+    { w: 'turtle', t: "That's what makes the water taste so bad. Go and find the Fish. He knows every corner down there." }],
+  fish: [
+    { w: 'fish', t: "Blub. The Turtle told you about the bottom, huh? It's SO gross down there." },
+    { w: 'fish', t: "Most of the old bread sank by your family's end of the pond. That's where everyone throws it." },
+    { w: 'pip', t: "Then let's clean it up! Together!" },
+    { w: 'fish', t: 'Blub! Really? Okay! Follow me!' }],
+  kidNet: [
+    { w: 'kid', t: 'Picky duck! Look what I brought! A fishing net!' },
+    { w: 'kid', t: "Dad says soggy bread is bad for the pond, so I'm gonna scoop up ALL the floaty bits!" },
+    { w: 'fish', t: 'Blub. Perfect. The human gets the top, we get the bottom.' },
+    { w: 'fish', t: 'Push the bread up to the top, and the human can scoop it out. Take a big breath, duckling!' }],
+  diveIn: [{ w: 'fish', t: "Blub... It's really gross down here..." }],
+  dive4: [{ w: 'fish', t: "That one's been down here since last spring. Yuck." }],
+  dive7: [{ w: 'fish', t: "Look! The water's getting clearer!" }],
+  diveEnd: [
+    { w: 'fish', t: "Blub! That's all of it! I can see all the way to the top!" },
+    { w: 'pip', t: "Let's go up!" }],
+  surface: [
+    { w: 'kid', t: 'Picky duck! There you are!' },
+    { w: 'kid', t: 'Look! I scooped up ALL the soggy bread floating on top!' },
+    { w: 'kid', t: "And the water's so much clearer! Did YOU do that?" }],
+  surface2: [
+    { w: 'kid', t: "You're the best duck EVER." },
+    { w: 'fish', t: 'Blub. It tastes like water again. Like actual, real water!' },
+    { w: 'think', t: "Everyone's getting better. Even the pond." }]
+};
+function ch6Objective() {
+  objEl.textContent = C6.phase === 'check' ? `Check on everyone with the goggles   ${C6.talked.size} / 5` : C6.phase === 'turtle' ? "Ask the Turtle about Gus's wing" : 'Find the Fish';
+}
+function ch6Talk(id) {
+  const a = actors[id], p = actors.pip;
+  p.f = a.x > p.x ? 1 : -1; if (!['frog', 'turtle'].includes(id)) a.f = a.x > p.x ? -1 : 1;
+  if (id === 'reed') a.f = 1;
+  busy = id; const done = () => { busy = null; };
+  if (id === 'frog') return talk(DLG6.frog, done);
+  if (id === 'goose') return talk(DLG6.goose, done);
+  if (id === 'fish') return C6.phase === 'fish' ? fishDive() : fishTalk(DLG6.fishEarly);
+  if (id === 'turtle') return C6.phase === 'turtle' ? turtle6() : talk(C6.phase === 'fish' ? DLG6.turtleAgain : DLG4.turtleAgain, done);
+  if (C4.goggles) {
+    if (C6.talked.has(id)) return talk(DLG6[id + 'Again'], done);
+    return talk(DLG6[id + 'Bread'], () => { done(); C6.talked.add(id); ch6Objective(); if (C6.talked.size === 5 && C6.phase === 'check') checked6(); });
+  }
+  return talk(DLG6[id], done);
+}
+async function checked6() {
+  state = 'cut'; resume = 'cut'; await sleep(.5);
+  await say(DLG6.checked);
+  C6.phase = 'turtle'; ch6Objective(); state = 'play'; resume = 'play';
+}
+async function turtle6() {
+  state = 'cut'; resume = 'cut'; busy = 'turtle';
+  await say(DLG6.turtle);
+  busy = null; C6.phase = 'fish'; ch6Objective(); state = 'play'; resume = 'play';
+}
+// ---- the dive ----
+let DIVEL = null;
+function paintDive() {
+  const cv = mk(DW, H), c = cv.getContext('2d');
+  const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#b4c9b8'); gr.addColorStop(.55, '#86a28c'); gr.addColorStop(1, '#5f7a62');
+  c.fillStyle = gr; c.fillRect(0, 0, DW, H);
+  for (let i = 0; i < 16; i++) wash(c, ell(R() * DW, 120 + R() * 460, 120 + R() * 200, 40 + R() * 80, 12), i % 2 ? '#8fab95' : '#a3bda8', { layers: 6, alpha: .045, v: .3, bv: .3, edge: 0 });
+  for (let i = 0; i < 9; i++) { const x = 100 + i * 300 + R() * 80; wash(c, [[x, 0], [x + 70, 0], [x + 230, 640], [x + 120, 640]], '#f4f6ee', { layers: 8, alpha: .045, v: .1, bv: .1, edge: 0, mode: 'source-over' }); }
+  for (let x = 30; x < DW; x += 60 + R() * 40) {
+    const h = 140 + R() * 220, base = 640 + R() * 12, lean = gauss() * 20;
+    c.strokeStyle = 'rgba(60,96,58,.35)'; c.lineCap = 'round';
+    for (let k = 0; k < 2; k++) { c.lineWidth = 7 - k * 2; c.beginPath(); c.moveTo(x, base); for (let s = 1; s <= 10; s++) { const u = s / 10; c.lineTo(x + Math.sin(u * 5 + x) * 10 + lean * u, base - h * u); } c.stroke(); }
+  }
+  const floor = []; for (let x = -40; x <= DW + 40; x += 80) floor.push([x, 628 + Math.sin(x / 210) * 10 + gauss() * 5]);
+  wash(c, [...floor, [DW + 40, H + 40], [-40, H + 40]], '#5d5a3d', { layers: 18, alpha: .1, v: .04, bv: .08 });
+  wash(c, [...floor, [DW + 40, H + 40], [-40, H + 40]], '#4a4a33', { layers: 10, alpha: .07, v: .06, bv: .1 });
+  for (let i = 0; i < 16; i++) wash(c, ell(R() * DW, 660 + R() * 40, 26 + R() * 34, 12 + R() * 10, 12), '#5b5b55', { layers: 8, alpha: .14, v: .1, bv: .1 });
+  return cv;
+}
+function startDive() {
+  if (!DIVEL) DIVEL = paintDive();
+  DIVE.bread = Array.from({ length: 10 }, (_, i) => ({ x: 230 + i * 225 + (i % 3) * 30, y: 638 + (i % 2) * 10, i: i % BSPR.length, got: false, up: 0 }));
+  Object.assign(DIVE, { on: true, got: 0, murk: 1, cam: 0, bub: [], bubT: 0 }); DIVE.said.clear();
+  Object.assign(DIVE.p, { x: 260, y: 200, vx: 0, vy: 0, f: 1 }); Object.assign(DIVE.f, { x: 140, y: 280, f: 1 });
+  target = null;
+}
+function updDive(dt) {
+  const p = DIVE.p, f = DIVE.f;
+  let vx = 0, vy = 0;
+  if (state === 'play') {
+    if (keys['a'] || keys['arrowleft']) vx -= 1; if (keys['d'] || keys['arrowright']) vx += 1;
+    if (keys['w'] || keys['arrowup']) vy -= 1; if (keys['s'] || keys['arrowdown']) vy += 1;
+    if (vx || vy) target = null;
+    if (target) { const dx = target.x - p.x, dy = target.y - p.y, d = Math.hypot(dx, dy); if (d < 10) target = null; else { vx = dx / d; vy = dy / d; } }
+  }
+  const n = Math.hypot(vx, vy) || 1;
+  p.vx = lerp(p.vx, vx / n * 250, 1 - Math.pow(.004, dt)); p.vy = lerp(p.vy, vy / n * 210, 1 - Math.pow(.004, dt));
+  p.x = clamp(p.x + p.vx * dt, 60, DW - 60); p.y = clamp(p.y + p.vy * dt, 110, 640);
+  if (Math.abs(p.vx) > 20) p.f = p.vx > 0 ? 1 : -1;
+  // the Fish follows a little behind
+  const fx = p.x - p.f * 130, fy = Math.min(590, p.y + 50) + Math.sin(t * 1.3) * 14;
+  f.x = lerp(f.x, fx, 1 - Math.pow(.12, dt)); f.y = lerp(f.y, fy, 1 - Math.pow(.12, dt)); f.f = fx > f.x + 2 ? 1 : fx < f.x - 2 ? -1 : f.f;
+  // picking up bread: it floats up to the top for the kid's net
+  for (const b of DIVE.bread) {
+    if (b.got) { b.up = Math.min(1, b.up + dt * .55); continue; }
+    if (state === 'play' && Math.hypot(b.x - p.x, b.y - (p.y + 10)) < 80) {
+      b.got = true; DIVE.got++; blip(SP.pip); splash(.03); objEl.textContent = `Clear the old bread off the bottom   ${DIVE.got} / 10`;
+      if (DIVE.got === 4 && !DIVE.said.has(4)) { DIVE.said.add(4); talk(DLG6.dive4); }
+      else if (DIVE.got === 7 && !DIVE.said.has(7)) { DIVE.said.add(7); talk(DLG6.dive7); }
+      else if (DIVE.got === 10) diveDone();
+    }
+  }
+  DIVE.murk = lerp(DIVE.murk, 1 - DIVE.got / 10, 1 - Math.pow(.3, dt));
+  DIVE.bubT -= dt; if (DIVE.bubT <= 0) { DIVE.bubT = .5 + Math.random() * .6; DIVE.bub.push({ x: p.x + p.f * 70, y: p.y - 60, r: 2 + Math.random() * 3, life: 2 }); }
+  for (const b of DIVE.bub) { b.y -= 60 * dt; b.x += Math.sin(t * 4 + b.r) * .4; b.life -= dt; }
+  DIVE.bub = DIVE.bub.filter(b => b.life > 0 && b.y > 40);
+  DIVE.cam = lerp(DIVE.cam, clamp(p.x - 640, 0, DW - W), 1 - Math.pow(.02, dt));
+  camX = DIVE.cam; camY = 0;
+}
+function drawDive() {
+  const cam = DIVE.cam;
+  g.save();
+  g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'multiply'; g.drawImage(DIVEL, -cam, 0); g.globalCompositeOperation = 'source-over';
+  // swaying front weeds
+  for (let i = 0; i < 18; i++) {
+    const x = 70 + i * 150 - cam * 1; if (x < -60 || x > W + 60) continue;
+    const h = 170 + (i * 53) % 140; g.strokeStyle = 'rgba(54,92,52,.55)'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, 660);
+    for (let s = 1; s <= 10; s++) { const u = s / 10; g.lineTo(x + Math.sin(t * 1.2 + i + u * 4) * 12 * u, 660 - h * u); } g.stroke();
+  }
+  // sunk bread
+  for (const b of DIVE.bread) {
+    const sp = BSPR[b.i], x = b.x - cam, y = lerp(b.y, 40, ease(b.up)) + Math.sin(t * 1.5 + b.x) * (b.got ? 3 : 1);
+    if (x < -80 || x > W + 80) continue;
+    g.save(); g.globalAlpha = b.got ? 1 - b.up * .9 : 1; g.translate(x, y); g.scale(1.35, 1.35);
+    g.drawImage(sp.cvs, -sp.ox, -sp.oy);
+    g.fillStyle = 'rgba(70,90,40,.75)'; for (const [mx, my] of [[-8, -2], [6, 1], [0, -5]]) { g.beginPath(); g.arc(mx, my, 2.4, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(60,50,30,.25)'; g.beginPath(); g.ellipse(0, 0, sp.ox * .8, 5, 0, 0, 7); g.fill();
+    g.restore();
+  }
+  // the Fish
+  const f = DIVE.f; g.save(); g.translate(f.x - cam, f.y + (speaking('fish') ? -Math.abs(Math.sin(t * 9)) * 3 : 0)); g.scale(f.f * 1.15, 1.15); g.drawImage(SPR.fish.cvs, -SPR.fish.ox, -SPR.fish.oy); g.restore();
+  // Pip, swimming
+  const p = DIVE.p, s = CAST.pip.s; g.save(); g.translate(p.x - cam, p.y + Math.sin(t * 3) * 3); g.scale(p.f, 1); g.rotate(clamp(p.vy / 900, -.25, .25));
+  g.drawImage(SPR.pip.cvs, -SPR.pip.ox, -SPR.pip.oy); if (C4.has) drawPipGoggles(s); g.restore();
+  // bubbles
+  g.strokeStyle = 'rgba(240,248,246,.85)'; g.lineWidth = 1.5; for (const b of DIVE.bub) { g.beginPath(); g.arc(b.x - cam, b.y, b.r, 0, 7); g.stroke(); }
+  // murk clears as the bread goes
+  const m = DIVE.murk;
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(118,128,92,${.5 * m})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  g.fillStyle = `rgba(58,66,40,${.5 * m})`; for (let i = 0; i < 140; i++) { const x = ((i * 97.3 - cam * .6) % W + W) % W, y = (i * 53.7 + Math.sin(t * .6 + i) * 8) % 640 + 30; g.beginPath(); g.arc(x, y, 1.5 + (i % 3), 0, 7); g.fill(); }
+  // the surface far above
+  g.fillStyle = 'rgba(250,252,246,.5)'; g.fillRect(0, 0, W, 6);
+  g.globalCompositeOperation = 'multiply'; if (!grainPat) grainPat = g.createPattern(grain, 'repeat'); g.globalAlpha = .55; g.fillStyle = grainPat; g.fillRect(0, 0, W, H);
+  g.restore();
+  g.save(); g.font = '26px "Patrick Hand"'; g.textAlign = 'center';
+  for (const mu of munches) { g.fillStyle = `rgba(55,42,34,${Math.min(1, mu.life * 2)})`; g.fillText(mu.txt, mu.x - camX, mu.y - camY - (1 - mu.life) * 30); }
+  g.restore();
+}
+async function fishDive() {
+  state = 'cut'; resume = 'cut'; busy = 'fish';
+  await rise(true); await say(DLG6.fish); await rise(false);
+  objEl.style.display = 'none';
+  $('fade').style.opacity = 1; await sleep(1.2);
+  // over to the family's end of the pond, where the kid is waiting with a net
+  camLock = 260; camX = 260; camY = 0; NPC = [];
+  Object.assign(actors.pip, { x: 760, y: 560, f: -1 }); Object.assign(actors.fish, { x: 920, y: 600, f: -1, up: 1, homeX: 920 });
+  let K = kid.def;
+  if (!K) { try { const i = localStorage.getItem('dftd-kid'); if (i !== null && KIDS[+i]) K = KIDS[+i]; } catch (e) {} }
+  $('fade').style.opacity = 0;
+  if (!K) K = await pickKid();
+  setKid(K); kid.on = true; kid.sx = 520; kid.walking = false; kid.bag = false; kid.box = false; kid.eye = false; kid.net = true; kid.arm = 0;
+  await sleep(.8);
+  await say(DLG6.kidNet);
+  splash(.25); $('fade').style.opacity = 1; await sleep(1);
+  startDive(); busy = null; gogBtn.style.display = 'none';
+  $('fade').style.opacity = 0; await sleep(.6);
+  objEl.textContent = 'Clear the old bread off the bottom   0 / 10'; objEl.style.display = 'block';
+  state = 'play'; resume = 'play';
+  talk(DLG6.diveIn);
+}
+async function diveDone() {
+  state = 'cut'; resume = 'cut'; await sleep(1.2);
+  await say(DLG6.diveEnd);
+  objEl.style.display = 'none'; $('fade').style.opacity = 1; await sleep(1.1);
+  DIVE.on = false; pondClean = true; updGogBtn();
+  camLock = 260; camX = 260; camY = 0;
+  Object.assign(actors.pip, { x: 760, y: 560, f: -1 }); Object.assign(actors.fish, { x: 930, y: 600, f: -1, up: 1 });
+  splash(.2); $('fade').style.opacity = 0; await sleep(.9);
+  await say(DLG6.surface);
+  quack(); munches.push({ x: actors.pip.x, y: actors.pip.y - 100, txt: 'Quack!', life: 1.2 }); actors.pip.hopY = 1; await sleep(.9);
+  await say(DLG6.surface2);
+  $('endH').textContent = 'End of Chapter 6'; $('endP').textContent = 'Next: the new ducklings.'; $('cont').style.display = '';
+  state = 'ending'; $('fade').style.opacity = 1; $('menuBtn').style.display = 'none'; gogBtn.style.display = 'none';
+  setTimeout(() => { $('end').style.display = 'flex'; }, 1300);
+}
+async function chapter6() {
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  chapter = 6; state = 'cut'; resume = 'cut';
+  for (const id of ['title', 'end']) $(id).style.display = 'none';
+  $('fade').style.opacity = 0; objEl.style.display = 'none'; invEl.style.display = 'none'; $('menuBtn').style.display = 'block';
+  timers.length = 0; food.length = 0; thrown.length = 0; munches.length = 0; leaf = null; target = null; kid.on = false; kid.net = false; camLock = null;
+  placeCh1();
+  eagerOn = true; DIVE.on = false;
+  C4.has = true; C4.goggles = false; C4.stage = {}; updGogBtn();
+  C6.phase = 'check'; C6.talked.clear();
+  C5.cs = { mum: .5, reed: .55, mallory: .62, gus: .62, bo: .35 }; C5.ct = { ...C5.cs };
+  Object.assign(C3, { frogDone: true, hunt: false, got: 3, fishMet: true, open: true }); ITEMS.forEach(i => i.got = true);
+  dusk = 0; duskRate = 0; duskCap = 0; busy = null; sleepers = [];
+  Object.assign(actors.frog, { x: FROG_HOME[0], y: FROG_HOME[1], homeX: FROG_HOME[0], f: 1, show: true, hopY: 0 });
+  Object.assign(actors.goose, { x: GOOSE_X, y: 466, f: -1, show: true });
+  Object.assign(actors.fish, { x: FISH_HOME[0], y: FISH_HOME[1], homeX: FISH_HOME[0], f: -1, show: true, up: 0 });
+  Object.assign(actors.turtle, { x: TURTLE_HOME[0], y: TURTLE_HOME[1], f: -1, show: true });
+  NPC = ['bo', 'mum', 'mallory', 'reed', 'gus', 'frog', 'goose', 'fish', 'turtle'];
+  Object.assign(actors.pip, { x: 1360, y: 530, f: 1 });
+  camX = clamp(actors.pip.x - 640, 0, WW - W); camY = 0;
+  await caption('A few days later…');
+  await swimTo('bo', 1490, 536, 120); actors.bo.f = -1;
+  await say(DLG6.intro);
+  state = 'play'; resume = 'play'; ch6Objective(); objEl.style.display = 'block';
+}
+
+// ---------- chapter 7: the new ducklings, and the end ----------
+const LINGS = ['dot', 'pebble', 'sprout'];
+const C7 = { sign: null, zoom: 0, zoomTo: 0, vis: [], trail: [], train: [], peaPatch: null, mode: null, eaten: false };
+Object.assign(SP, {
+  dot: { name: 'Dot', col: '#fbe08a', pitch: 1240, wave: 'triangle' },
+  pebble: { name: 'Pebble', col: '#f3d27a', pitch: 1120, wave: 'triangle' },
+  sprout: { name: 'Sprout', col: '#f7e7a8', pitch: 1360, wave: 'sine' },
+  v1: { name: 'Visitor', col: '#cfe3f3', pitch: 600, wave: 'triangle' },
+  v2: { name: 'Visitor', col: '#cfe3f3', pitch: 640, wave: 'triangle' }
+});
+function drawSign(c, x, y, k, big = false) {
+  c.save(); c.translate(x, y); c.scale(k, k);
+  if (!big) { c.fillStyle = '#8a6a48'; c.strokeStyle = 'rgba(59,47,42,.7)'; c.lineWidth = 2; c.beginPath(); c.roundRect(-5, -120, 10, 120, 3); c.fill(); c.stroke(); c.translate(0, -150); }
+  c.fillStyle = '#fbf6ea'; c.strokeStyle = 'rgba(59,47,42,.8)'; c.lineWidth = 3;
+  c.beginPath(); c.roundRect(-92, -48, 184, 96, 8); c.fill(); c.stroke();
+  c.textAlign = 'center'; c.fillStyle = '#d9574a'; c.font = 'bold 19px "Patrick Hand", cursive';
+  c.fillText("PLEASE DON'T FEED", 0, -24); c.fillText('THE DUCKS BREAD!', 0, -4);
+  c.fillStyle = '#3f8a3a'; c.font = '17px "Patrick Hand", cursive'; c.fillText('Feed them PEAS instead :)', 0, 20);
+  // doodles: a crossed-out slice and some peas
+  c.save(); c.translate(-70, 34); c.fillStyle = '#e8c27a'; c.beginPath(); c.roundRect(-9, -9, 18, 16, 4); c.fill(); c.strokeStyle = '#d9574a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-11, -11); c.lineTo(11, 9); c.moveTo(11, -11); c.lineTo(-11, 9); c.stroke(); c.restore();
+  for (const [px, py] of [[62, 34], [72, 31], [80, 36]]) { c.beginPath(); c.arc(px, py, 4.5, 0, 7); c.fillStyle = '#7cc25a'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = 'rgba(40,60,30,.7)'; c.stroke(); }
+  c.restore();
+}
+function newVisitor(K, x) { return { K, spr: kidSprite(K), sx: x, sy: 612, k: .93, walkTo: null, done: null, walking: false, armT: 0, arm: 0, bag: false, peas: false }; }
+function visWalk(v, x) { return new Promise(r => { v.walkTo = x; v.done = r; }); }
+function visToss(v, tx, ty, kind) {
+  v.armT = .55;
+  return new Promise(r => timers.push({ at: t + .3, r: () => { thrown.push({ kind, x0: v.sx + 44 * v.k, y0: v.sy - 200 * v.k, x1: tx, y1: ty, u: 0, dur: .85, r }); } }));
+}
+function updCh7(dt) {
+  for (const v of C7.vis) {
+    if (v.walkTo !== null) { const d = v.walkTo - v.sx, st = 120 * dt; if (Math.abs(d) <= st) { v.sx = v.walkTo; v.walkTo = null; v.walking = false; const r = v.done; v.done = null; r && r(); } else { v.sx += Math.sign(d) * st; v.walking = true; } }
+    if (v.armT > 0) { v.armT -= dt; v.arm = Math.sin(clamp(1 - v.armT / .55, 0, 1) * Math.PI); } else v.arm = 0;
+  }
+  C7.zoom += (C7.zoomTo - C7.zoom) * Math.min(1, dt * 6);
+  // the duckling train: each joined duckling follows Pip's path a little behind the one in front
+  const p = actors.pip;
+  C7.trail.unshift([p.x, p.y]); if (C7.trail.length > 200) C7.trail.length = 200;
+  C7.train.forEach((id, i) => { const pt = C7.trail[Math.min(C7.trail.length - 1, (i + 1) * 16)]; const a = actors[id]; if (Math.abs(pt[0] - a.x) > 1) a.f = pt[0] > a.x ? 1 : -1; a.x = pt[0]; a.y = pt[1]; a.moving = p.moving; });
+  if (C7.mode === 'gather' && state === 'play') {
+    for (const id of LINGS) {
+      if (C7.train.includes(id)) continue;
+      const a = actors[id];
+      if (Math.hypot(a.x - p.x, a.y - p.y) < 110) { C7.train.push(id); a.tx = undefined; blip(SP[id]); munches.push({ x: a.x, y: a.y - 70, txt: 'peep!', life: .9 }); }
+    }
+    objEl.textContent = C7.train.length < 3 ? `Gather the ducklings   ${C7.train.length} / 3` : 'Lead the ducklings to the peas';
+    if (C7.train.length === 3 && Math.hypot(p.x - C7.peaPatch.x, p.y - C7.peaPatch.y) < 120) { C7.mode = null; lingsEat(); }
+  }
+}
+function drawCh7Props() {
+  if (C7.sign) drawSign(g, C7.sign.x - camX, C7.sign.y - camY, .95);
+  if (C7.peaPatch && C7.mode === 'gather') { const pp = C7.peaPatch, s = 7 + Math.sin(t * 5) * 3, px = pp.x - camX, py = pp.y - camY - 40;
+    g.save(); g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py - s); g.lineTo(px, py + s); g.moveTo(px - s, py); g.lineTo(px + s, py); g.strokeStyle = 'rgba(60,45,35,.45)'; g.lineWidth = 5.5; g.stroke(); g.strokeStyle = 'rgba(255,248,214,.95)'; g.lineWidth = 2.5; g.stroke(); g.restore(); }
+  for (const v of C7.vis) {
+    const bob = v.walking ? -Math.abs(Math.sin(t * 9 + v.sx)) * 4 : 0, sw = v.walking ? Math.sin(t * 9 + v.sx) * .03 : 0;
+    drawKidAt(g, v.K, v.spr, v.sx - camX, v.sy - camY + bob, v.k, { arm: v.arm, sway: sw, bag: v.bag || v.peas });
+    if (v.peas) { const hx = v.sx - camX - 49 * v.k, hy = v.sy - camY - 104 * v.k; g.drawImage(PEA.cvs, hx - PEA.ox, hy - PEA.oy); }
+  }
+  if (kid.on && kid.signHeld) drawSign(g, kid.sx - camX + 70 * kid.k, kid.sy - camY - 70 * kid.k, .6);
+}
+function drawSignZoom() {
+  if (C7.zoom < .01) return;
+  g.save(); g.globalAlpha = C7.zoom; g.fillStyle = 'rgba(30,24,20,.45)'; g.fillRect(0, 0, W, H); drawSign(g, W / 2, H / 2 - 40, 2.6, true); g.restore();
+}
+async function lingsEat() {
+  state = 'cut'; resume = 'cut'; objEl.style.display = 'none';
+  await sleep(.3); C7.train = [];
+  const pp = C7.peaPatch;
+  await Promise.all(LINGS.map((id, i) => swimTo(id, pp.x - 60 + i * 55, pp.y + (i - 1) * 18, 120)));
+  for (const id of LINGS) munches.push({ x: actors[id].x, y: actors[id].y - 70, txt: 'nom nom', life: 1.2 });
+  C7.peaPatch = null; food.length = 0; blip(SP.dot);
+  await sleep(1);
+  C7.eaten = true;
+  const r = C7.after; C7.after = null; r && r();
+}
+const DLG7 = {
+  meet: [
+    { w: 'mum', t: 'Pip! Come and meet your new brothers and sisters!' }],
+  hello: [
+    { w: 'dot', t: 'Are you Pip?! THE Pip?!' },
+    { w: 'pebble', t: 'Mum says you saved the whole pond!' },
+    { w: 'sprout', t: '...Hi.' },
+    { w: 'pip', t: "Hi! I'm your big brother. Welcome to the pond!" },
+    { w: 'mum', t: "Their wings are still growing, Pip. Will you help teach them what's good to eat?" },
+    { w: 'pip', t: "Of course I will!" }],
+  bo: [
+    { w: 'bo', t: 'Pip! Pip! Watch this!' },
+    { w: 'bo', t: 'Look! My wing works! It folds all the way now!' },
+    { w: 'pip', t: 'Bo! It looks just like mine!' },
+    { w: 'gus', t: 'Well, would you look at that. Good as new.' }],
+  kidSign: [
+    { w: 'kid', t: 'Picky duck! Look what I made!' }],
+  kidSign2: [
+    { w: 'kid', t: 'I made it all by myself! Well... Dad helped with the stick.' },
+    { w: 'kid', t: 'Now EVERYONE will know!' }],
+  visitor: [
+    { w: 'v1', t: 'Ooh, ducks! And BABY ducks! Here you go, little guys!' }],
+  lingsSee: [
+    { w: 'dot', t: "Ooh! What's that?" },
+    { w: 'pebble', t: 'It smells yummy!' },
+    { w: 'think', t: 'Oh no. Not the ducklings!' },
+    { w: 'kid', t: "Picky duck! I'll throw some peas over there. Bring the babies!" }],
+  teach: [
+    { w: 'dot', t: "These are yummy! But why can't we have the bread? It smelled SO good!" },
+    { choices: [
+      { t: "Bread fills you up, but there's nothing good in it.", r: [{ w: 'pebble', t: "So it's like eating... nothing?" }, { w: 'pip', t: "Exactly. And then you're too full for real food." }] },
+      { t: 'It can make your wings grow crooked.', r: [{ w: 'pebble', t: 'Crooked? Like Gus?' }, { w: 'pip', t: 'Like Gus. But not you. Not if you eat real food.' }] },
+      { t: 'Trust me. Peas are way better.', r: [{ w: 'pebble', t: 'Better than bread?!' }, { w: 'pip', t: 'Way better. Bread is for humans. Peas are for ducks.' }] }] },
+    { w: 'sprout', t: '...Peas are yummy.' },
+    { w: 'gus', t: 'Listen to your big brother, little ones. I wish someone had told me.' }],
+  reads: [
+    { w: 'kid', t: "Hey! You're not supposed to feed them bread! Read my sign!" },
+    { w: 'v1', t: '"Please don\'t feed the ducks bread. Feed them peas instead"...' },
+    { w: 'v1', t: "Oh! I didn't know that. Sorry, ducks!" },
+    { w: 'kid', t: "It's okay! Lots of people don't know. Want some of my peas?" },
+    { w: 'v1', t: 'Yes please!' }],
+  scoop: [{ w: 'kid', t: "And I'll scoop that bread out of the water. Nobody eat it!" }],
+  visitor2: [
+    { w: 'v2', t: 'Hi! I saw your sign on my way to school! I brought peas from home!' },
+    { w: 'kid', t: 'YES! Peas for everyone!' }],
+  check: [{ w: 'think', t: 'Let me check one more time.' }],
+  crumb: [
+    { w: 'crumb', t: "Oh! Hi, Pip! I'm so tiny now I'm basically gone." },
+    { w: 'crumb', t: 'Take care of him, okay? Bye!' }],
+  noBread: [
+    { w: 'think', t: 'No bread on anyone. Not even a crumb.' },
+    { w: 'think', t: "I don't need these anymore." }],
+  goggOff: [
+    { w: 'think', t: "I'll give them back to the Turtle. Someone else might need them someday." }],
+  play: [
+    { w: 'bo', t: "Pip! We're playing tag! The ducklings are on my team!" },
+    { w: 'pip', t: "Hey! That's not fair! ...Coming!" }]
+};
+async function chapter7() {
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  chapter = 7; state = 'cut'; resume = 'cut';
+  for (const id of ['title', 'end', 'credits']) $(id).style.display = 'none';
+  $('fade').style.opacity = 0; objEl.style.display = 'none'; invEl.style.display = 'none'; $('menuBtn').style.display = 'block';
+  timers.length = 0; food.length = 0; thrown.length = 0; munches.length = 0; leaf = null; target = null;
+  placeCh1();
+  eagerOn = true; pondClean = true; DIVE.on = false; sleepers = []; NPC = [];
+  C4.has = true; C4.goggles = false; C4.stage = {}; updGogBtn(); gogBtn.style.display = 'none';
+  C5.cs = { mum: 0, reed: 0, mallory: 0, gus: 0, bo: 0 }; C5.ct = { ...C5.cs };
+  Object.assign(C7, { sign: null, zoom: 0, zoomTo: 0, vis: [], trail: [], train: [], peaPatch: null, mode: null, eaten: false, after: null });
+  camLock = 260; camX = 260; camY = 0; kid.on = false; kid.net = false; kid.box = false; kid.eye = false; kid.signHeld = false;
+  Object.assign(actors.pip, { x: 1330, y: 560, f: -1 });
+  Object.assign(actors.mum, { x: 980, y: 500, f: 1 }); Object.assign(actors.bo, { x: 1440, y: 590, f: -1 });
+  Object.assign(actors.mallory, { x: 1200, y: 470, f: -1 }); Object.assign(actors.gus, { x: 1420, y: 470, f: -1 });
+  LINGS.forEach((id, i) => Object.assign(actors[id], { x: 930 - i * 12, y: 500 + i * 4, f: 1, show: true, tx: undefined }));
+  await caption('A few weeks later…');
+  await say(DLG7.meet);
+  await swimTo('pip', 1110, 520, 180); actors.pip.f = -1;
+  await Promise.all([swimTo('dot', 1030, 560, 110), swimTo('pebble', 1000, 596, 100), swimTo('sprout', 960, 560, 90)]);
+  LINGS.forEach(id => actors[id].f = 1);
+  await say(DLG7.hello);
+  // Bo's wing grew in straight
+  await swimTo('bo', 1250, 580, 150); actors.bo.f = -1;
+  actors.bo.hopY = 1; splash(.05); munches.push({ x: actors.bo.x, y: actors.bo.y - 100, txt: '*flap flap*', life: 1.2 }); await sleep(.4); actors.bo.hopY = 1; await sleep(.4);
+  await say(DLG7.bo);
+  // the kid's sign
+  let K = kid.def;
+  if (!K) { try { const i = localStorage.getItem('dftd-kid'); if (i !== null && KIDS[+i]) K = KIDS[+i]; } catch (e) {} }
+  if (!K) K = await pickKid();
+  setKid(K); kid.on = true; kid.sx = -110; kid.bag = false; kid.signHeld = true; kid.arm = 0;
+  await kidWalk(500);
+  await say(DLG7.kidSign);
+  kid.signHeld = false; C7.sign = { x: 592, y: 610 }; splash(.03); await sleep(.5);
+  C7.zoomTo = 1; await sleep(3.2); C7.zoomTo = 0; await sleep(.5);
+  await say(DLG7.kidSign2);
+  // a visitor who hasn't read the sign
+  const others = KIDS.filter(k => k !== K), V1 = newVisitor(others[3], -120); V1.bag = true; C7.vis.push(V1); SP.v1.name = V1.K.name; SP.v1.col = V1.K.top === '#ffffff' ? '#cfe3f3' : V1.K.top;
+  await visWalk(V1, 385);
+  await say(DLG7.visitor);
+  const breadSpots = [[820, 560], [880, 600], [940, 520]];
+  for (const [x, y] of breadSpots) { visToss(V1, x, y, 'bread'); await sleep(.5); }
+  await sleep(.9);
+  LINGS.forEach((id, i) => { const [x, y] = breadSpots[i]; const a = actors[id]; a.tx = x + 40; a.ty = y; a.spd = 26; a.done = null; });
+  await say(DLG7.lingsSee);
+  C7.peaPatch = { x: 1180, y: 560 };
+  await new Promise(r => toss(1180, 560, 'pea').then(r)); await sleep(.4);
+  // gather the ducklings and lead them to the peas
+  C7.mode = 'gather'; C7.trail = []; objEl.textContent = 'Gather the ducklings   0 / 3'; objEl.style.display = 'block';
+  state = 'play'; resume = 'play';
+  await new Promise(r => { C7.after = r; });
+  state = 'cut'; resume = 'cut';
+  await say(DLG7.teach);
+  // the visitor reads the sign
+  await say(DLG7.reads);
+  V1.bag = false; V1.peas = true; await sleep(.4);
+  await say(DLG7.scoop);
+  splash(.1); munches.push({ x: 860, y: 500, txt: 'scoop!', life: 1.2 }); food.length = 0; await sleep(.8);
+  for (const id of ['mum', 'mallory']) { const a = actors[id]; const f = await visToss(V1, a.x - 50, clamp(a.y + 6, 460, 600), 'pea'); await eat(id, f); }
+  const V2 = newVisitor(others[1], -120); V2.peas = true; C7.vis.push(V2); SP.v2.name = V2.K.name; SP.v2.col = V2.K.top === '#ffffff' ? '#cfe3f3' : V2.K.top;
+  await visWalk(V2, 300);
+  await say(DLG7.visitor2);
+  for (const id of ['gus', 'bo']) { const a = actors[id]; const f = await visToss(V2, a.x - 50, clamp(a.y + 6, 460, 600), 'pea'); await eat(id, f); }
+  await sleep(.6);
+  // one last look through the goggles
+  await say(DLG7.check);
+  C5.cs.bo = .22; C5.ct.bo = .22; setGog(true); await sleep(1.4);
+  await say(DLG7.crumb);
+  C5.ct.bo = 0; await sleep(1.2);
+  await say(DLG7.noBread);
+  setGog(false); C4.has = false; munches.push({ x: actors.pip.x, y: actors.pip.y - 110, txt: '*takes off the goggles*', life: 1.6 }); await sleep(1.2);
+  await say(DLG7.goggOff);
+  // everyone plays
+  await say(DLG7.play);
+  const loop = [[1250, 600, 1120, 520], [1440, 520, 1330, 610], [1300, 470, 1450, 560], [1460, 610, 1260, 480]];
+  for (const [px, py, bx, by] of loop) {
+    const lings = LINGS.map((id, i) => swimTo(id, bx - 50 - i * 40, by + (i - 1) * 14, 200));
+    await Promise.all([swimTo('pip', px, py, 240), swimTo('bo', bx, by, 220), ...lings]);
+    splash(.05); munches.push({ x: actors.bo.x, y: actors.bo.y - 95, txt: 'hehe', life: .9 });
+  }
+  $('fade').style.opacity = 1; await sleep(1.6);
+  state = 'ending'; objEl.style.display = 'none'; $('menuBtn').style.display = 'none';
+  showCredits();
+}
+function showCredits() {
+  // scroll at a steady, readable speed; hold any key or the mouse to speed up
+  const c = $('credits'), roll = $('roll'); c.style.display = 'flex';
+  let y = H, last = performance.now(), fast = false;
+  const end = -(roll.offsetHeight - 620);
+  c.onpointerdown = () => fast = true; c.onpointerup = () => fast = false;
+  addEventListener('keydown', () => fast = true); addEventListener('keyup', () => fast = false);
+  (function step(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    y = Math.max(end, y - dt * (fast ? 260 : 46)); roll.style.transform = `translateY(${y}px)`;
+    if (y > end && c.style.display !== 'none') requestAnimationFrame(step);
+  })(last);
+}
+
+window.__dbg = { actors, kid, C3, C4, C5, C6, C7, DIVE, get spot() { return spot; }, ITEMS, setGog, get chapter() { return chapter; }, get leaf() { return leaf; }, get state() { return state; }, get raceOn() { return raceOn; } };
+// ---------- loop + boot ----------
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (state !== 'menu') update(dt);
+  if (L.water) { if (DIVE.on) drawDive(); else { const sh = shakeT > 0 ? (Math.random() - .5) * 10 : 0; camX += sh; draw(); camX -= sh; } }
+  requestAnimationFrame(loop);
+}
+(async () => {
+  try { await Promise.race([document.fonts.load('24px "Patrick Hand"'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  const lt = $('load');
+  await paintWorld(m => lt.textContent = m);
+  lt.textContent = 'Painting the ducks…'; await new Promise(r => setTimeout(r, 0));
+  for (const id in CAST) if (SHAPES[CAST[id].shape]) SPR[id] = duckSprite(CAST[id]);
+  for (const id of ['mum', 'bo', 'mallory', 'gus', 'reed']) { SLEEP[id] = duckSprite({ ...CAST[id], sleep: true }); EAGER[id] = duckSprite({ ...CAST[id], eyes: 'open' }); }
+  SPR.frog = frogSprite(); SPR.fish = fishSprite(); SPR.pad = padSprite(34);
+  SPR.bo2 = duckSprite({ ...CAST.bo, droop: .95 }); SPR.bo3 = duckSprite({ ...CAST.bo, droop: .22, eyes: 'open' }); SPR.bo4 = duckSprite({ ...CAST.bo, droop: 0, eyes: 'open' }); PEA = peaSprite(); SPR.turtle = turtleSprite(); buildCreatures();
+  for (const it of ITEMS) { it.spr = itemSprite(it.id); it.img = it.spr.cvs.toDataURL(); }
+  breads.forEach((b, i) => { BSPR[i] = breadSprite(b.r); b.i = i; });
+  FSPR = breadSprite(13, '#e9d3a2'); LEAF = leafSprite();
+  lt.textContent = ''; const pb = $('play'); pb.disabled = false; $('ch2').disabled = false; $('ch3').disabled = false; $('ch4').disabled = false; $('ch5').disabled = false; $('ch6').disabled = false; $('ch7').disabled = false; pb.focus();
+  requestAnimationFrame(loop);
+})();
+}
+</script>
+</body>
+</html>
